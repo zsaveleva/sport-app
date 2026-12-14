@@ -121,6 +121,7 @@ ol{padding-left:22px;font-size:15px;margin:13px 0}li{padding-left:2px;margin:8px
  .btn,.square,.check{touch-action:manipulation}
 }
 @media(max-width:620px){
+ nav button{flex:1 0 auto;min-width:44px}
  .datebar .square{width:40px;min-height:42px}
  .datebar .btn{min-height:42px}
  .week{margin-bottom:9px}
@@ -134,15 +135,17 @@ ol{padding-left:22px;font-size:15px;margin:13px 0}li{padding-left:2px;margin:8px
  .entry .open{gap:9px}
  .entry .thumb{width:52px;height:56px}
  .entry .square+.square{width:34px}
- .buildrow .ctrl{gap:4px}
- .buildrow .ctrl input{width:70px}
+ .buildrow .ctrl{gap:4px;flex-wrap:nowrap}
+ .buildrow .ctrl select{width:46px;flex:none;padding-inline:4px}
+ .buildrow .ctrl input{flex:1 1 70px;max-width:110px;padding-inline:4px}
  #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 }
 @media(max-width:365px){
  .mobileProfiles [aria-pressed]{padding:0 8px;font-size:13px}
  .mobileProfiles{gap:0}
+ .buildrow .ctrl{gap:3px}
+ .buildrow .ctrl select{width:42px;padding-inline:2px}
  .buildrow .ctrl .square{width:36px}
- .buildrow .ctrl input{width:60px}
  .set{gap:4px}.set input{width:51px}
  .set .square{width:38px}
  .set>button:first-child{gap:4px}
