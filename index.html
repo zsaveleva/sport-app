@@ -92,6 +92,66 @@ ol{padding-left:22px;font-size:15px;margin:13px 0}li{padding-left:2px;margin:8px
  .profile{max-width:46%}.chip{white-space:normal}.prose,.note{line-height:1.55}
 }
 @media(max-width:365px){.datebar{font-size:12px;gap:3px}.datebar .btn{margin:0;padding:7px}.hero .meta{font-size:11px}.hero .art{right:-5%}.hero .primary{font-size:13px;padding:10px}.hero .actions{gap:5px}.hero .eyebrow{font-size:10px}.settingsRow{grid-template-columns:1fr 94px}}
+.mobileProfiles,.legend,.tics .alsoOfp{display:none}
+.cardline .grow{overflow-wrap:anywhere}
+@media(max-width:850px){
+ .mobileProfiles{display:flex;align-items:center;gap:4px;min-width:0}
+ .mobileProfiles [role=group]{display:flex;min-width:0;gap:2px;background:#f2f2ef;border-radius:15px;padding:3px}
+ .mobileProfiles [aria-pressed]{min-width:0;max-width:clamp(64px,19vw,124px);height:42px;padding:0 12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:12px;font-size:14px;font-weight:650;text-align:center;color:#51535b}
+ .mobileProfiles [aria-pressed=true]{color:white;background:var(--ink)}
+ .mobileProfiles .square{color:#51535b}
+ .mobileProfiles .ico{width:18px}
+ .bar{height:66px}
+ .logo{flex-shrink:0}
+ main{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+ nav{padding-inline:max(4px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .dhead .square,.datebar .square,.entry .square,.set .square,#timer .square,.mobileProfiles .square{width:44px;min-height:44px}
+ .hero .square,.tiny,.hero .primary,.set>button:first-child,.filters button{min-height:44px}
+ .buildrow .ctrl .square{width:40px;min-height:44px}
+ .buildrow .ctrl input,.buildrow .ctrl select,.set input{height:44px}
+ .settingsRow input[type=time],input,select,textarea{font-size:16px}
+ .dhead{padding:10px 15px}
+ dialog{max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)))}
+ .entry .open .grow{min-width:0}
+ .rem .check,.entry>button.check{width:30px;height:30px;position:relative}
+ .rem .check:after,.entry>button.check:after{content:"";position:absolute;inset:-8px}
+ .set .check{width:23px;height:23px}
+ .set .square{flex:none}
+ .set input{min-width:0}
+ .btn,.square,.check{touch-action:manipulation}
+}
+@media(max-width:620px){
+ .datebar .square{width:40px;min-height:42px}
+ .datebar .btn{min-height:42px}
+ .week{margin-bottom:9px}
+ .legend{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 17px;font-size:12px;color:#5a5d63;margin-bottom:15px}
+ .legend span{display:inline-flex;align-items:center;gap:5px}
+ .legend span:before{content:"";width:7px;height:7px;background:#afb0b7;border-radius:100%}
+ .legend .gym:before{background:var(--orange)}.legend .run:before{background:#6281e5}.legend .good:before{background:#48ba94}
+ .tics .alsoOfp{display:block}
+ .legend .skip:before,.day .chip.skip{background:transparent;box-shadow:inset 0 0 0 1px #999}
+ .entry{padding-inline:12px;gap:2px}
+ .entry .open{gap:9px}
+ .entry .thumb{width:52px;height:56px}
+ .entry .square+.square{width:34px}
+ .buildrow .ctrl{gap:4px}
+ .buildrow .ctrl input{width:70px}
+ #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){
+ .mobileProfiles [aria-pressed]{padding:0 8px;font-size:13px}
+ .mobileProfiles{gap:0}
+ .buildrow .ctrl .square{width:36px}
+ .buildrow .ctrl input{width:60px}
+ .set{gap:4px}.set input{width:51px}
+ .set .square{width:38px}
+ .set>button:first-child{gap:4px}
+ .datebar .square{width:36px}
+ .set .check{height:19px;width:19px}
+ .set .check .ico{width:14px}
+ .dbody{padding-inline:12px}
+ .legend{column-gap:11px}
+}
 </style></head>
 <body><header><div id="bar" class="wrap bar"></div></header>
 <main><div class="wrap" id="root"></div></main>
@@ -147,10 +207,23 @@ const blocks=[
 ];
 const runStretch=['wall-calf-stretch','standing-quad-stretch','kneeling-hip-flexor-stretch','figure-four-stretch'];
 const defaults=()=>blocks.map(b=>({day:b.day,name:b.name,items:b.main.map(id=>({id,sets:1,reps:E[id].reps}))}));
-const startUser=i=>({name:'Атлет '+(i+1),templates:defaults(),days:{},weights:{},rem:[['10:00',false],['20:00',true],['16:00',false]],checks:{},weekdays:{},records:{},mass:''});
+const names=['Зоя','Коля'];
+const profileLinks=['#zoya','#kolya'];
+const initial=p=>esc(Array.from(p.name)[0].toLocaleUpperCase('ru'));
+const startUser=i=>({name:names[i],templates:defaults(),days:{},weights:{},rem:[['10:00',false],['20:00',true],['16:00',false]],checks:{},weekdays:{},records:{},mass:''});
 const storageKey='temp-sport-app-v1';
 let db={p:0,users:[startUser(0),startUser(1)]},persistent=true;
-try{const saved=localStorage.getItem(storageKey);if(saved)db=JSON.parse(saved);localStorage.setItem(storageKey,JSON.stringify(db))}catch{persistent=false}
+// Keep existing history, exercise choices and any names set by hand.
+try{
+ const saved=localStorage.getItem(storageKey);
+ if(saved)db=JSON.parse(saved);
+}catch{persistent=false}
+db.users.forEach((p,i)=>{
+ if(!p.name?.trim()||p.name==='Атлет '+(i+1))p.name=names[i];
+});
+const linkedProfile=()=>profileLinks.indexOf(window.location?.hash);
+if(linkedProfile()>=0)db.p=linkedProfile();
+if(persistent)try{localStorage.setItem(storageKey,JSON.stringify(db))}catch{persistent=false}
 const u=()=>db.users[db.p];
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(db))}catch{persistent=false;toast('Данные сохранятся только до закрытия страницы')}}
 const nav=[['plan','План'],['build','Конструктор'],['book','Упражнения'],['food','Питание'],['log','Журнал']];
@@ -213,8 +286,23 @@ function tick(){
  if(!modal.open){let now=today();if(now!==preDay){if(day===preDay)day=now;preDay=now;render()}const nowD=new Date();if(nowD.getSeconds()===0&&$('#reminders'))$('#reminders').innerHTML=reminders()}
 }
 setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if($('#reminders'))$('#reminders').innerHTML=reminders()}});
+function profilePicker(){
+ const menu=B('profiles',`<span aria-hidden="true" class="avatar ${db.p?'alt':''}">${initial(u())}</span><span>${esc(u().name)}</span>${I('down')}`,'profile compOnly','Выбрать профиль · '+u().name);
+ const namesBar=db.users.map((p,j)=>`<button type="button" data-a="profile:${j}" aria-pressed="${db.p===j}" title="${esc(p.name)}">${esc(p.name)}</button>`).join('');
+ return menu+`<div class="mobileProfiles"><div role="group" aria-label="Кто тренируется">${namesBar}</div>${sq('profiles','edit','Настроить профили','clear')}</div>`;
+}
+function switchProfile(i){
+ if(db.p!==i){db.p=i;pickContext=null}
+ // Keep a bookmarked profile link consistent with a manual switch.
+ if(window.history&&linkedProfile()!==i)window.history.replaceState(null,'',profileLinks[i]);
+ saveAndClose();
+}
+window.addEventListener?.('hashchange',()=>{
+ const i=linkedProfile();
+ if(i>=0&&i!==db.p)switchProfile(i);
+});
 function render(){
- $('#bar').innerHTML=B('nav:plan',logo,'logo','Темп, на главную')+'<nav>'+nav.map(([k,n])=>B('nav:'+k,I(k)+n,view===k?'active':'')).join('')+'</nav>'+B('profiles',`<span class="avatar ${db.p?'alt':''}">${db.p+1}</span><span>${esc(u().name)}</span>${I('down')}`,'profile','Выбрать профиль');
+ $('#bar').innerHTML=B('nav:plan',logo,'logo','Темп, на главную')+'<nav>'+nav.map(([k,n])=>B('nav:'+k,I(k)+n,view===k?'active':'')).join('')+'</nav>'+profilePicker();
  const footer=`<footer class="note between"><span>${persistent?'Сохранено в этом браузере':'Доступно только до закрытия страницы'}</span>${B('help','О плане и источниках','txt')}</footer>`;
  root.innerHTML=({plan,build,book,food,log})[view]()+footer;
 }
@@ -223,9 +311,17 @@ function datebar(){const m=planWeek(),s=shift(m,6),same=m.slice(0,7)===s.slice(0
 function week(){
  return '<div class="week">'+WEEK.map((w,j)=>{
  const d=shift(planWeek(),j),i=blocks.findIndex((b,k)=>sessionDate(k)===d),c=coach(j,d),done=i>=0&&rec(i).done;
- const tags=[i>=0?(done?['good','Готово','check']:rec(i).skip?['','Пропуск','']:['gym','Зал','gym']):null,c.isRun?['run','Бег','run']:current()?['','ОФП','']:null].filter(Boolean);
- return B('day:'+j,`<div class="between"><span class="dw">${w}</span><strong>${dateOf(d).getDate()}</strong></div><div class="tics">${tags.map(([c,n,ic])=>`<span class="chip ${c}">${ic?I(ic):''}${n}</span>`).join('')}</div>`,'day '+(d===day?'sel ':'')+(d===today()?'today':''),DAYS[j]+' '+pretty(d,true)+' · '+tags.map(t=>t[1]).join(' и '));
- }).join('')+'</div>'
+ const tags=[i>=0?(done?['good','Готово','check']:rec(i).skip?['skip','Пропуск','']:['gym','Зал','gym']):null,c.isRun?['run','Бег','run']:null,current()&&c.type.includes('ОФП')?['','ОФП','']:null].filter(Boolean);
+ const shown=tags.filter(t=>!(t[1]==='ОФП'&&c.isRun));
+ return B('day:'+j,`<div class="between"><span class="dw">${w}</span><strong>${dateOf(d).getDate()}</strong></div><div class="tics">${shown.map(([c,n,ic])=>`<span class="chip ${c}">${ic?I(ic):''}${n}</span>`).join('')}${c.type==='Бег + ОФП'?'<span class="chip alsoOfp">ОФП</span>':''}</div>`,'day '+(d===day?'sel ':'')+(d===today()?'today':''),DAYS[j]+' '+pretty(d,true)+' · '+tags.map(t=>t[1]).join(' и '));
+ }).join('')+'</div>'+weekLegend()
+}
+function weekLegend(){
+ const states=[['gym','Зал'],['run','Бег']];
+ if(current())states.push(['general','ОФП']);
+ if(blocks.some((_,i)=>rec(i).done))states.push(['good','Готово']);
+ if(blocks.some((_,i)=>rec(i).skip))states.push(['skip','Пропуск']);
+ return '<div class="legend">'+states.map(([kind,name])=>`<span class="${kind}">${name}</span>`).join('')+'</div>';
 }
 function coachBox(c){
  const record=extra(day);
@@ -377,7 +473,7 @@ function choose(id){
 }
 function profiles(){
  dialog('Профили',`<p class="note mb">На каждом устройстве выбери свой профиль. Данные не синхронизируются. На одном устройстве оба профиля доступны без пароля.</p>
- ${db.users.map((p,j)=>B('profile:'+j,`<span class="avatar ${j?'alt':''}">${j+1}</span><span class="grow"><b>${esc(p.name)}</b><small style="display:block">100 м · ${j?'20–22 с':'25 с'} по плану 18 декабря</small></span>${db.p===j?I('check'):''}`,'row cardline')).join('')}
+ ${db.users.map((p,j)=>B('profile:'+j,`<span aria-hidden="true" class="avatar ${j?'alt':''}">${initial(p)}</span><span class="grow"><b>${esc(p.name)}</b><small style="display:block">100 м · ${j?'20–22 с':'25 с'} по плану 18 декабря</small></span>${db.p===j?I('check'):''}`,'row cardline')).join('')}
  <label class="mt" style="display:block">Имя активного профиля<input id="nickname" class="wide space" maxlength="22" value="${esc(u().name)}"></label>${B('rename','Сохранить имя','btn dark full mt')}`)
 }
 function help(){dialog('Как совместить бег и зал',`<article class="prose"><h3 style="margin-top:0">Бег остаётся главным</h3><p>Для недели 14–20 декабря учтены все пять беговых дней и занятия ОФП. Задания тренера показаны кратко. Точные серии ОФП и СБУ сверяй с его планом. На следующих неделях добавляй новые задания через заметки.</p>
@@ -438,8 +534,8 @@ document.addEventListener('click',event=>{
  case 'date':return goto(v);
  case 'week':day=shift(day,i*7);break;
  case 'profiles':return profiles();
- case 'profile':db.p=i;saveAndClose();return;
- case 'rename':u().name=$('#nickname').value.trim()||'Атлет '+(db.p+1);return saveAndClose();
+ case 'profile':return switchProfile(i);
+ case 'rename':u().name=$('#nickname').value.trim()||names[db.p];return saveAndClose();
  case 'coachDone':(u().records[day]??={}).done=!extra(day).done;break;
  case 'note':return dialog('Задание тренера · '+pretty(day),`<label>Заметка к заданию<textarea id="coachNote" rows="6" maxlength="1400" class="wide space" placeholder="Впиши новое задание или ощущения после бега">${esc(extra(day).note)}</textarea></label>${B('saveNote','Сохранить','btn dark full mt')}`);
  case 'saveNote':(u().records[day]??={}).note=$('#coachNote').value.trim();return saveAndClose();
