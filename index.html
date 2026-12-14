@@ -42,6 +42,17 @@ main{padding:33px 0 80px}.title{margin-bottom:23px}.title .sub{margin-top:7px}.d
 .heroCopy{padding:29px 30px;max-width:82%}.hero .eyebrow{display:flex;align-items:center;gap:8px;color:#eaebef;font-size:13px;font-weight:540}
 .hero h2{font-size:clamp(30px,3.3vw,45px);font-weight:710;letter-spacing:-.052em;margin:12px 0 11px}.hero .actions{margin-top:26px}.hero .square{color:white;background:#ffffff25;width:47px;min-height:47px}.hero .meta{flex-wrap:wrap;color:#dcdee1;font-size:14px;gap:16px}.meta .ico{width:17px;margin-right:5px}
 .label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+.budget{margin:12px 0 15px;font-variant-numeric:tabular-nums}
+.budget summary{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;gap:6px;min-height:44px}
+.budget summary .ico{flex:none}
+.budget summary small{display:block;color:var(--muted);font-weight:480;margin-top:3px}
+.budget .rail{display:flex;gap:3px;height:7px;overflow:hidden;border-radius:4px;margin:6px 0 14px}
+.budget .rail span{background:#ff744e}.budget .rail span:nth-child(2){background:#292c35}.budget .rail span:last-child{background:#778ce3}
+.budget .between{margin-bottom:7px;font-size:14px}.budget p{margin:8px 0}
+.cue{border-left:3px solid #ff714b;padding-left:11px;margin-top:14px}
+.meal{margin-top:16px;border-top:1px solid var(--line);padding-top:15px}
+.goalText{font-size:15px;line-height:1.55;margin-top:10px}
+.stack>*,.stack{min-width:0}
 .line{height:1px;background:var(--line);margin:18px 0}.notice,.alert{padding:14px 16px;border-radius:13px;background:var(--wash);font-size:14px}.alert{background:#fff0df;color:#874123}
 .mobOnly{display:none}.mb{margin-bottom:15px}.mt{margin-top:16px}.space{margin-top:9px}.wide{width:100%}.coach{background:#fff}.coach h3{margin:16px 0 8px}.coach p,.prose{font-size:14px;color:#484c54}.coach h4{margin:13px 0 6px}
 details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
@@ -160,7 +171,7 @@ ol{padding-left:22px;font-size:15px;margin:13px 0}li{padding-left:2px;margin:8px
 <main><div class="wrap" id="root"></div></main>
 <dialog id="modal" aria-labelledby="modalName"><div id="inside"></div><div id="timer" hidden></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="./exercises.js"></script>
+<script src="./exercises.js?v=2"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),root=$('#root'),modal=$('#modal');
@@ -203,17 +214,67 @@ const [FIRST,MS]=['2026-12-14',86400000],pad=n=>String(n).padStart(2,'0');
 const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dateKey(new Date()),dateOf=d=>new Date(d+'T12:00:00'),shift=(d,n)=>{let t=dateOf(d);t.setDate(t.getDate()+n);return dateKey(t)};
 const pos=d=>(dateOf(d).getDay()+6)%7, monday=d=>shift(d,-pos(d)), pretty=(d,full=false)=>dateOf(d).toLocaleDateString('ru-RU',{day:'numeric',month:full?'long':'short'});
-const blocks=[
- {name:'Спина и руки',focus:'Тяги с опорой',day:0,mins:'30–40',main:['machine-row','lat-pulldown','reverse-pec-deck','hammer-curls'],warm:['arm-circles','wall-slides'],end:['cross-body-shoulder-stretch','doorway-chest-stretch','overhead-triceps-stretch'],tip:'Вчера была длительная. Сегодня дай ногам восстановиться. В ОФП есть отжимания и планки, поэтому здесь только тяги и бицепс.'},
- {name:'Ноги и икры',focus:'Контроль движения',day:1,mins:'25–35',main:['leg-press','seated-leg-curl','seated-calf-raise-machine','hip-abduction-machine'],warm:['ankle-rocks','bodyweight-squat'],end:['wall-calf-stretch','standing-quad-stretch','kneeling-hip-flexor-stretch','figure-four-stretch'],tip:'Бег первым. До зала оставь хотя бы 3 часа, лучше 4–6. Завтра бег и ОФП, поэтому начни с одного рабочего подхода. Если поменялась походка или ноги тяжёлые, пропусти зал.'},
- {name:'Плечи и грудь',focus:'Короткая силовая',day:4,mins:'20–30',main:['machine-lateral-raise','chest-press-machine','face-pulls','cable-curl'],warm:['arm-circles','wall-slides'],end:['doorway-chest-stretch','cross-body-shoulder-stretch','overhead-triceps-stretch'],tip:'Сначала бег и ОФП, потом 4–6 часов отдыха. В четверг много отжиманий. Если грудь или трицепс не восстановились, убери жим. Если тренер уже нагрузил верх, пропусти зал.'}
-];
 const runStretch=['wall-calf-stretch','standing-quad-stretch','kneeling-hip-flexor-stretch','figure-four-stretch'];
-const defaults=()=>blocks.map(b=>({day:b.day,name:b.name,items:b.main.map(id=>({id,sets:1,reps:E[id].reps}))}));
+const armWarm=['arm-circles','wall-slides'];
+const armStretch=['cross-body-shoulder-stretch','doorway-chest-stretch','overhead-triceps-stretch'];
+const blocks=[
+ {name:'Спина и руки',day:0,warm:armWarm,end:armStretch,
+  tip:'После длительной дай ногам восстановиться. Если на ОФП уже устали мышцы корпуса, пропусти упражнения на них в зале.',
+  cue:'В тягах держи шею свободно. На обратном движении дай лопаткам разойтись, сохраняя опору грудью.'},
+ {name:'Ноги и верх тела',day:1,warm:['ankle-rocks','bodyweight-squat'],end:runStretch,
+  tip:'Сначала бег с переменой темпа. До зала оставь 4–6 часов. На ноги сегодня по одному рабочему подходу. Если беговой шаг изменился или ноги тяжёлые, пропусти работу на ноги.',
+  cue:'В жиме ногами сохраняй опору спиной и тазом. Останови движение до того, как таз начнёт отрываться.'},
+ {name:'Плечи и спина',day:4,warm:armWarm,end:armStretch,
+  tip:'Сначала ускорения и ОФП, затем 4–6 часов отдыха. После четверговых отжиманий жим можно пропустить. Если на ОФП устал весь верх тела, пропусти зал.',
+  cue:'В разведениях и тяге к лицу не тяни голову вперёд. Если плечи поднимаются к ушам, снизь вес.'}
+];
+// Each pair gives an exercise and its working sets. Warm-ups are counted separately.
+const programs=[
+ {goal:'Сила для бега',
+  priority:'В приоритете бег на 10 км. Сохраняй силу, следи за устойчивостью на одной ноге и работой икр. Для спины есть два дня тяг с опорой.',
+  guide:'В первом подходе подбери вес, с которым остаётся 3–4 повтора в запасе. Сравни самочувствие на пробежках в среду и пятницу с обычным. При обычном самочувствии сначала добавь повтор в заданном диапазоне. Если во время цикла тренироваться тяжелее, снизь объём по самочувствию.',
+  sessions:[
+  [['machine-row',2],['lat-pulldown',2],['reverse-pec-deck',2],['lateral-raises',2],['hammer-curls',2],['band-external-rotation',1],['pallof-press',2],['dead-bug',1]],
+  [['leg-press',1],['step-ups',1],['seated-leg-curl',1],['chest-press-machine',2],['hip-abduction-machine',1],['seated-calf-raise-machine',1],['tricep-pushdowns',2],['bird-dog',2]],
+  [['chest-supported-dumbbell-row',2],['dumbbell-floor-press',1],['close-grip-lat-pulldown',2],['face-pulls',2],['machine-lateral-raise',2],['cable-curl',2],['cable-external-rotation',1],['band-pallof-press',2]]
+ ]},
+ {goal:'Набор мышц',
+  priority:'Больше рабочих подходов в тягах, жимах и упражнениях для рук. Объём на ноги ограничен из-за бега с переменой темпа и ускорений.',
+  guide:'Отмечай вес и повторы в тягах, жиме от груди и сгибаниях рук. Начни с 1–2 подходов после перерыва. Возвращай третьи подходы по одному, если мышцы восстановились и бег даётся как обычно.',
+  sessions:[
+  [['machine-row',3],['lat-pulldown',3],['reverse-pec-deck',2],['machine-lateral-raise',2],['hammer-curls',3],['band-external-rotation',1],['pallof-press',2],['dead-bug',1]],
+  [['seated-leg-press',1],['step-ups',1],['seated-leg-curl',1],['chest-press-machine',3],['hip-abduction-machine',1],['seated-calf-raise-machine',1],['tricep-pushdowns',3],['bird-dog',2]],
+  [['chest-supported-dumbbell-row',3],['chest-press-machine',2],['assisted-pull-up',3],['face-pulls',2],['machine-lateral-raise',2],['cable-curl',3],['cable-external-rotation',1],['band-pallof-press',2]]
+ ]}
+];
+const defaults=profile=>blocks.map((b,i)=>({day:b.day,name:b.name,items:programs[profile].sessions[i].map(([id,sets])=>({id,sets,reps:E[id].reps}))}));
+const programVersion=2;
+const oldPlans=[
+ ['Спина и руки','machine-row','lat-pulldown','reverse-pec-deck','hammer-curls'],
+ ['Ноги и икры','leg-press','seated-leg-curl','seated-calf-raise-machine','hip-abduction-machine'],
+ ['Плечи и грудь','machine-lateral-raise','chest-press-machine','face-pulls','cable-curl']
+];
+function upgradePlans(p,profile){
+ if(p.programVersion>=programVersion)return;
+ const next=defaults(profile);
+ const original=(list,i)=>oldPlans[i]&&list?.length===oldPlans[i].length-1&&list.every((x,j)=>x.id===oldPlans[i][j+1]&&x.sets===1&&x.reps===E[x.id].reps);
+ p.templates.forEach((t,i)=>{
+  if(!original(t.items,i))return;
+  t.items=next[i].items;
+  if(t.name===oldPlans[i][0])t.name=next[i].name;
+ });
+ for(const [key,r] of Object.entries(p.days)){
+  const [date,n]=key.split('_'),i=Number(n);
+  if(date<today()||r.done||r.skip||r.note||r.light||!original(r.items,i))continue;
+  if([r.marks,r.load,r.repLog].some(data=>Object.values(data||{}).some(Boolean)))continue;
+  r.items=structuredClone(next[i].items);
+ }
+ p.programVersion=programVersion;
+}
 const names=['Зоя','Коля'];
 const profileLinks=['#zoya','#kolya'];
 const initial=p=>esc(Array.from(p.name)[0].toLocaleUpperCase('ru'));
-const startUser=i=>({name:names[i],templates:defaults(),days:{},weights:{},rem:[['10:00',false],['20:00',true],['16:00',false]],checks:{},weekdays:{},records:{},mass:''});
+const startUser=i=>({name:names[i],programVersion,templates:defaults(i),days:{},weights:{},rem:[['10:00',false],['20:00',true],['16:00',false]],checks:{},weekdays:{},records:{},mass:''});
 const storageKey='temp-sport-app-v1';
 let db={p:0,users:[startUser(0),startUser(1)]},persistent=true;
 // Keep existing history, exercise choices and any names set by hand.
@@ -223,6 +284,7 @@ try{
 }catch{persistent=false}
 db.users.forEach((p,i)=>{
  if(!p.name?.trim()||p.name==='Атлет '+(i+1))p.name=names[i];
+ upgradePlans(p,i);
 });
 const linkedProfile=()=>profileLinks.indexOf(window.location?.hash);
 if(linkedProfile()>=0)db.p=linkedProfile();
@@ -238,7 +300,7 @@ const rec=(i,d=sessionDate(i))=>u().days[d+'_'+i]||{};
 function get(i){const k=sessionDate(i)+'_'+i;return u().days[k]??={items:structuredClone(u().templates[i].items),marks:{},load:{},repLog:{}}}
 const items=i=>rec(i).items||u().templates[i].items;
 const light=i=>rec(i).light;
-const actual=i=>items(i).filter(x=>!light(i)||(!['squat','single','chest','press'].includes(E[x.id].group)&&!rec(i).omit?.includes(x.id))).slice(0,light(i)?2:50).map(x=>({...x,sets:light(i)?1:x.sets}));
+const actual=i=>items(i).filter(x=>!light(i)||(!['squat','single','chest','press'].includes(E[x.id].group)&&!rec(i).omit?.includes(x.id))).slice(0,light(i)?2:50).map(x=>({...x,sets:light(i)||rec(i).intro?1:x.sets}));
 function coach(j,d=shift(planWeek(),j)){
  const datePlan=monday(d)===FIRST;
  const easy=[2,4,6].includes(j);
@@ -268,10 +330,10 @@ function warmFor(id){
  if(id==='assisted-pull-up')return ['5 раз с большой помощью','3 раза с чуть меньшей помощью'];
  if(!weighted(id))return ['4–5 плавных повторов'+(e.each?' на сторону':'')+' без усилия'];
  const big=['row','lats','squat','chest','press','single','curl'].includes(e.group);
- return big?['8 повторов · 40–50% веса','4 повтора · 65–75% веса']:['6 повторов · около 50% веса'];
+ return (big?['8 повторов · 40–50% веса','4 повтора · 65–75% веса']:['6 повторов · около 50% веса']).map(t=>t+(e.each?' на сторону':''));
 }
-function sequence(i){
- const a=actual(i),lower=a.some(x=>E[x.id].area==='Ноги'),upper=a.some(x=>!['Ноги','Корпус'].includes(E[x.id].area));
+function sequence(i,a=actual(i)){
+ const lower=a.some(x=>E[x.id].area==='Ноги'),upper=a.some(x=>!['Ноги','Корпус'].includes(E[x.id].area));
  const w=[...(lower?blocks[1].warm:[]),...(upper?blocks[0].warm:[])];
  const s=[...(lower?runStretch:[]),...(upper?blocks[0].end:[])];
  return [[...new Set(w.length?w:blocks[i].warm)].filter(x=>!a.some(y=>y.id===x)),a,[...new Set(s.length?s:blocks[i].end)]];
@@ -353,14 +415,54 @@ function hero(i,c){
  <h2>${esc(gym?u().templates[i].name:c.name)}</h2><div class="meta">${gym?`<span>${I('time')}${estimate(i)} мин</span><span>${I('gym')}${actual(i).length} упр.</span>`:`<span>${I(run?'run':'plan')}Задание тренера</span>`}</div>
  <div class="actions">${gym?B('start:'+i,(r.done?'Посмотреть итог':r.skip?'Вернуться к плану':count[0]?'Продолжить':'Начать тренировку')+I('arrow'),'btn primary')+sq('builder:'+i,'build','Открыть конструктор'):B('coachDone',I('check')+(r.done?'Выполнено':'Отметить выполнение'),'btn primary')}</div></div></section>`
 }
-function estimate(i){let a=actual(i),t=a.reduce((s,x)=>s+warmFor(x.id).length*1.4+x.sets*((E[x.id].each?1.15:.65)+E[x.id].rest/60)+.8,12);return Math.round(t/5)*5}
+function timePlan(i,a=actual(i)){
+ const [w,,s]=sequence(i,a);
+ const warm=7+w.length,stretch=Math.ceil(s.reduce((t,id)=>t+(E[id].each?60:30)+15,0)/60);
+ let working=0,preps=0,seconds=0;
+ // Account for rest after the final set within the transition, never twice.
+ for(const x of a){
+  const e=E[x.id],sides=e.each?2:1,pre=warmFor(x.id);
+  const range=x.reps.match(/\d+/g)?.map(Number)||[10],reps=(range[0]+range.at(-1))/2;
+  const workTime=(e.hold?reps:reps*3.5)*sides+(e.each?10:0);
+  for(const set of pre){
+   seconds+=52+(e.hold?10:parseInt(set)*3.5)*sides+(e.each?8:0);
+  }
+  seconds+=workTime*x.sets+e.rest*(x.sets-1);
+  preps+=pre.length;
+  working+=x.sets;
+ }
+ // 1 min to get set up, about 2.5 min between stations (water, rest, weights).
+ const main=a.length?Math.round((seconds+60+(a.length-1)*150)/60):0;
+ const total=warm+main+stretch;
+ return {warm,main,stretch,total,working,preps,approx:Math.round(total/5)*5};
+}
+const estimate=i=>'≈ '+timePlan(i).approx;
+function budget(i,a=actual(i)){
+ const t=timePlan(i,a),parts=[['Разогрев и суставная разминка',t.warm],['Упражнения и отдых',t.main],['Растяжка',t.stretch]];
+ return `<details class="budget"><summary><span>Около ${t.approx} мин в зале<small>Рабочие подходы · ${t.working} &nbsp; Разминочные · ${t.preps}</small></span>${I('down')}</summary>
+ <div class="rail" aria-hidden="true">${parts.map(([,n])=>'<span style="flex:'+n+'"></span>').join('')}</div>
+ ${parts.map(([name,n])=>'<div class="between"><span>'+name+'</span><b>'+n+' мин</b></div>').join('')}
+ <p class="note">Зал планируем на 60–90 минут. В оценку входят разминочные подходы, паузы и примерно 2–3 минуты между упражнениями на отдых и смену оборудования. Бег и ОФП считаются отдельно.</p></details>`
+}
 function gymBody(i){
  const r=rec(i),[w,a,s]=sequence(i),[n,total]=progress(i),b=blocks[i];
  const moved=pos(day)!==b.day;
  const caution=!current()||moved?'Сверь время с тренером. Не ставь тяжёлую работу ног ближе чем за сутки до быстрого бега. После бега оставь несколько часов до зала.':b.tip;
- return `<section class="panel pad"><div class="between mb"><h3>${r.done?'Тренировка завершена':r.skip?'Сегодня без зала':'Нагрузка на сегодня'}</h3><span class="chip ${r.done?'good':''}">${n} из ${total}</span></div><p class="prose">${caution}</p>${!r.done?`<div class="actions mt">${B('light:'+i,r.light?I('check')+' Сокращённая':'Сократить','btn tiny '+(r.light?'good':''))}${B('skip:'+i,r.skip?'Вернуть занятие':'Пропустить зал','btn tiny')}${B('help','Как выбрать вес','txt')}</div>`:''}${r.light?'<p class="note mt">До двух движений, по одному рабочему подходу. Разминка и растяжка сохранены.</p>':''}</section>
+ const mode=r.light?'До двух упражнений':r.intro?'По одному подходу':'Полная тренировка';
+ const label=r.done?'Тренировка завершена':r.skip?'Сегодня без зала':programs[db.p].goal;
+ return `<section class="panel pad">
+ <div class="between"><h3>${label}</h3><span class="chip ${r.done?'good':''}" title="Отметки вместе с разминкой и растяжкой">${n} из ${total}</span></div>
+ ${budget(i)}
+ <p class="prose">${caution}</p>
+ <div class="cue"><b class="sm">Осанка</b><p class="prose">${b.cue}</p></div>
+ ${!r.done?`<div class="actions mt">
+ ${B('intro:'+i,r.intro?I('check')+' По 1 подходу':'По 1 подходу','btn tiny '+(r.intro?'good':''))}
+ ${B('light:'+i,r.light?I('check')+' Короткая':'Сократить','btn tiny '+(r.light?'good':''))}
+ ${B('skip:'+i,r.skip?'Вернуть занятие':'Пропустить зал','btn tiny')}
+ ${B('help','Как выбрать вес','txt')}</div>`:''}
+ ${r.light||r.intro?'<p class="note mt">'+mode+'. Разминка и растяжка сохранены.'+(!r.done?' Нажми выбранную кнопку ещё раз, чтобы вернуть полный объём.':'')+'</p>':''}</section>
  <details class="panel"><summary class="between summary"><div><h3>Разминка</h3><div class="sub">5–8 мин легко и суставная разминка</div></div>${I('down')}</summary><div class="entry"><div class="grow"><b>Ходьба или велотренажёр</b><small>5–8 мин в разговорном темпе</small></div>${check('go:'+i,r.marks?.go,'Отметить общий разогрев')}</div>${w.map(id=>entry(id,i,'warm')).join('')}</details>
- <section class="panel"><div class="between head"><h3>Упражнения</h3>${B('builder:'+i,I('build')+' Изменить','txt')}</div><p class="note" style="padding:0 22px 16px">Разминочные подходы указаны отдельно. Оставляй 3–4 повтора в запасе.</p>${a.map(x=>entry(x.id,i)).join('')||'<p class="pad">Подходящих упражнений нет. Выбери отдых или измени состав.</p>'}</section>
+ <section class="panel"><div class="between head"><h3>Упражнения · ${a.length}</h3>${B('builder:'+i,I('build')+' Изменить','txt')}</div><p class="note" style="padding:0 22px 16px">Разминочные подходы указаны отдельно. Оставляй 3–4 повтора в запасе.</p>${a.map(x=>entry(x.id,i)).join('')||'<p class="pad">Подходящих упражнений нет. Выбери отдых или измени состав.</p>'}</section>
  ${closeout(i,s)}${r.done?B('reopen:'+i,'Возобновить тренировку','btn white full'):r.skip?'':B('finish:'+i,'Завершить тренировку '+I('check'),'btn dark full')}`
 }
 function plan(){
@@ -370,34 +472,55 @@ function plan(){
 function build(){
  const b=blocks[block],r=rec(block),list=items(block),mistimed=block===1&&[3,5].includes(pos(sessionDate(block)));
  return title('Конструктор','У каждого профиля свой план.',datebar())+`<div class="filters mb">${blocks.map((x,j)=>B('block:'+j,WEEK[pos(sessionDate(j))]+' · '+esc(u().templates[j].name),block===j?'active':'')).join('')}</div>
- <div class="grid"><div class="stack"><section class="panel"><div class="head"><div class="between"><h2>${esc(u().templates[block].name)}</h2>${B('planBlock:'+block,'К плану '+I('arrow'),'txt')}</div><p class="note space">${pretty(sessionDate(block),true)} · Полный вариант · ${list.length} упр.</p></div>
+ <div class="grid"><div class="stack"><section class="panel"><div class="head"><div class="between"><h2>${esc(u().templates[block].name)}</h2>${B('planBlock:'+block,'К плану '+I('arrow'),'txt')}</div><p class="note space">${pretty(sessionDate(block),true)} · Полный вариант · ${list.length} упр.</p>${budget(block,list)}${r.light||r.intro?'<p class="note">На эту дату включён облегчённый режим. В конструкторе показан полный состав.</p>':''}</div>
  ${list.map(({id,reps,sets},j)=>`<div class="entry buildrow">${B('detail:'+id,photo(id,'end')+`<div class="grow"><b>${esc(E[id].name)}</b><small>${warmText(id)} · ${E[id].rest} с отдыха</small></div>`,'open')}
  <div class="ctrl"><select aria-label="Рабочие подходы, ${esc(E[id].name)}" data-sets="${j}">${[1,2,3,4].map(v=>'<option '+(sets===v?'selected':'')+'>'+v+'</option>').join('')}</select> × <input data-rep="${j}" value="${esc(reps)}" maxlength="16" aria-label="Повторы, ${esc(E[id].name)}">
  ${sq('move:'+j+':-1','up','Выше')+sq('move:'+j+':1','down','Ниже')+sq('swap:'+block+':'+id+':build','swap','Заменить '+E[id].name)+sq('del:'+j,'close','Убрать '+E[id].name)}</div></div>`).join('')}
- <div class="pad actions">${B('add',I('plus')+' Добавить','btn dark')}${B('reset','Вернуть исходный состав','btn')}</div></section>
+ <div class="pad actions">${B('add',I('plus')+' Добавить','btn dark')}${B('reset','Вернуть план из 8 упражнений','btn')}</div></section>
  <div class="notice">Разминка и растяжка подбираются по упражнениям. Рабочие подходы и повторы можно менять отдельно. Для упражнения на одну сторону объём указан на каждую.</div></div>
  <aside class="stack"><section class="panel pad"><h3>День зала</h3><p class="note space">Переносится только зал на этой неделе. Остальные занятия остаются на своих местах.</p><div class="filters mt">${WEEK.map((d,k)=>B('reschedule:'+k,d,pos(sessionDate(block))===k?'active':'')).join('')}</div>${mistimed?'<p class="alert mt">Завтра быстрый или длительный бег. Выбери другой день для ног.</p>':''}</section>
- <section class="panel pad"><h3>Сохранение</h3><p class="note space">Изменения сразу сохраняются на выбранную неделю. Если занятие уже началось, отмеченные упражнения защищены от замены.</p>${B('template','Повторять состав в новых неделях','btn dark full mt')}</section><section class="panel pad"><h3>Объём</h3><p class="prose space">Начни с одного рабочего подхода. Переходи к двум постепенно, если качество пробежек сохраняется. На тяжёлой беговой неделе вернись к одному.</p></section></aside></div>`
+ <section class="panel pad"><h3>Сохранение</h3><p class="note space">Изменения сразу сохраняются на выбранную неделю. Если занятие уже началось, отмеченные упражнения защищены от замены.</p>${B('template','Повторять состав в новых неделях','btn dark full mt')}</section><section class="panel pad"><h3>${programs[db.p].goal}</h3><p class="prose space">${programs[db.p].priority}</p><p class="prose">${programs[db.p].guide}</p></section></aside></div>`
 }
 function selection(area=filter,q=query,all=false){return Object.values(E).filter(x=>(all||area==='Все'||x.area===area)&&[x.name,x.area,x.equip,groups[x.group]].join(' ').toLowerCase().replaceAll('ё','е').includes(q.toLowerCase().replaceAll('ё','е').trim()))}
 function gallery(){return selection().map(x=>B('detail:'+x.id,photo(x.id,'end')+'<div><b>'+x.name+'</b><small>'+x.area+' · '+x.equip+'</small></div>','tile panel')).join('')||'<p class="empty">Ничего не найдено</p>'}
-function book(){return title('Упражнения',Object.keys(E).length+' упражнения с техникой и иллюстрациями')+`<input type="search" class="search" id="search" placeholder="Например, тяга или гантели" aria-label="Найти упражнение" value="${esc(query)}"><div class="filters">${['Все',...new Set(Object.values(E).map(x=>x.area))].map(x=>B('filter:'+x,x,x===filter?'active':'')).join('')}</div><div class="gallery" id="gallery">${gallery()}</div>`}
-const foodInfo=[
- 'Моногидрат, если решишь принимать. Вариант для здорового взрослого — 3 г каждый день, без загрузки. Удобно с едой. Возможна прибавка воды. При заболевании почек сначала обсуди с врачом. Для силовой работы польза вероятнее, чем для длительного бега.',
- 'Сначала оцени белок из еды. Протеиновый коктейль можно использовать, только если белка не хватило. Смотри количество белка в порции на этикетке.',
- 'При цели набрать мышцы и сократить долю жира дополнительные калории из гейнера обычно не нужны. Вариант при устойчивой нехватке энергии из обычной еды.'
+function book(){return title('Упражнения',Object.keys(E).length+' упражнений с техникой и иллюстрациями')+`<input type="search" class="search" id="search" placeholder="Например, тяга или гантели" aria-label="Найти упражнение" value="${esc(query)}"><div class="filters">${['Все',...new Set(Object.values(E).map(x=>x.area))].map(x=>B('filter:'+x,x,x===filter?'active':'')).join('')}</div><div class="gallery" id="gallery">${gallery()}</div>`}
+const nutrition=[
+ {title:'Плавное снижение доли жира',
+  text:'Пока привыкаешь к трём силовым, сохрани привычные порции. Если силы хватает и тренировки идут по плану, для небольшого дефицита попробуй чуть уменьшить одну порцию калорийных добавок к еде, например соуса. Сохрани углеводы до и после бега.',
+  check:'Оцени, как держится темп и хватает ли сил между занятиями. При стойкой усталости, ухудшении результатов или нарушениях цикла откажись от дефицита и обсуди самочувствие со спортивным врачом.',
+  protein:'При небольшом дефиците ориентир — 1,6–2 г белка на кг массы в сутки, включая еду.',
+  gain:'При этой цели обычно не нужен. Если на бег регулярно не хватает сил, сначала пересмотри объём питания.'},
+ {title:'Постепенный набор мышц',
+  text:'Для небольшого профицита добавь к обычному рациону один перекус. Например, йогурт с овсянкой, бананом и орехами или сэндвич с курицей и сыром. Сохрани основные приёмы пищи.',
+  check:'Сравнивай средний вес за неделю и подходы в зале. Если за 2–3 недели вес не растёт, а бег идёт по плану, немного увеличь порцию. Если стало заметно тяжелее бежать, обсуди нагрузку с тренером.',
+  protein:'Для набора мышц начни с ориентира около 1,6 г белка на кг массы в сутки, включая еду.',
+  gain:'Возможен, если не получается набрать достаточно энергии обычной едой. Сначала попробуй дополнительный перекус. Гейнер по умолчанию выключен.'}
 ];
-const result=mass=>+mass>=30&&+mass<=250?'≈ '+Math.round(+mass*1.6)+' г':'—';
+const result=mass=>{
+ if(!(Number(mass)>=30&&Number(mass)<=250))return '—';
+ const base=Math.round(+mass*1.6);
+ return (db.p?'≈ '+base:base+'–'+Math.round(+mass*2))+' г';
+};
 function food(){
- return title('Питание','Настройки для профиля «'+u().name+'»')+`<div class="grid"><div class="stack"><section class="panel pad"><h2>Ежедневные напоминания</h2><p class="note mt">Только на открытой странице, по времени устройства. Отметки обновляются в полночь.</p>
- ${u().rem.map(([time,on],i)=>`<div class="settingsRow"><div class="grow"><label class="row"><input type="checkbox" data-enable="${i}" ${on?'checked':''}><b>${labels[i]}</b></label><p class="note space">${foodInfo[i]}</p></div><input type="time" aria-label="Время · ${labels[i]}" data-time="${i}" value="${time}"></div>`).join('')}</section>
- <section class="panel pad"><h3>Питание вокруг бега</h3><p class="prose space">Не урезай резко питание на неделе с пятью пробежками. В день двух тренировок между ними запланируй углеводы, белок и воду. Подойдут рис с курицей и овощами или йогурт с бананом и овсянкой.</p></section></div>
- <aside class="stack"><section class="panel pad"><h3>Белок за день</h3><p class="note mt">Ориентир для здоровых взрослых с силовыми тренировками — 1,6 г на кг массы из всех источников.</p>
- <label class="between mt">Вес, кг <input type="number" step=".1" min="30" max="250" id="mass" value="${esc(u().mass)}" placeholder="кг" style="width:105px"></label><b class="calc" id="target">${result(u().mass)}</b><p class="note">Вес остаётся на устройстве.</p></section><section id="reminders" class="panel pad">${reminders()}</section></aside></div>`
+ const goal=nutrition[db.p],info=[
+  'Моногидрат по желанию. Для здорового взрослого один из вариантов — 3 г ежедневно без загрузки. Удобно с едой. Из-за воды вес может вырасти. При заболеваниях почек сначала посоветуйся с врачом.',
+  'Сначала оцени, сколько белка уже было в еде. Если не хватило, подойдёт обычная еда или протеиновый коктейль. Проверь количество белка в порции на этикетке.',
+  goal.gain
+ ];
+ const protein=`<section class="panel pad"><h3>Белок за день</h3><p class="note mt">${goal.protein}</p>
+ <label class="between mt">Вес, кг <input type="number" step=".1" inputmode="decimal" min="30" max="250" id="mass" value="${esc(u().mass)}" placeholder="кг" style="width:105px"></label><b class="calc" id="target" aria-live="polite">${result(u().mass)}</b><p class="note">Вес остаётся в браузере на этом устройстве.</p></section>`;
+ return title('Питание','Профиль · '+u().name)+`<div class="grid"><div class="stack">
+ <section class="panel pad"><h2>${goal.title}</h2><p class="goalText">${goal.text}</p>
+ <div class="meal"><h4>Как оценить прогресс</h4><p class="prose space">${goal.check}</p></div></section>
+ ${protein}
+ <section class="panel pad"><h3>Бег и зал в один день</h3><p class="prose space">Между занятиями запланируй углеводы, белок и воду. Если до зала несколько часов, подойдёт рис с курицей и овощами. Для перекуса удобно взять йогурт и банан.</p></section></div>
+ <aside class="stack"><section class="panel pad"><h3>Ежедневные напоминания</h3><p class="note mt">Только на открытой странице, по времени устройства. Отметки обновляются в полночь.</p>
+ ${u().rem.map(([time,on],i)=>`<div class="settingsRow"><div class="grow"><label class="row"><input type="checkbox" data-enable="${i}" ${on?'checked':''}><b>${labels[i]}</b></label><p class="note space">${info[i]}</p></div><input type="time" aria-label="Время · ${labels[i]}" data-time="${i}" value="${time}"></div>`).join('')}</section>
+ <section id="reminders" class="panel pad">${reminders()}</section></aside></div>`
 }
 function log(){
  const rows=Object.entries(u().days).filter(([k,r])=>r.done||r.skip||Object.values(r.marks).some(Boolean)||r.note).sort((a,b)=>b[0].localeCompare(a[0]));
- return title('Журнал',u().name+' · история зала и самочувствие')+`<div class="grid"><div class="stack">${rows.map(([key,r])=>{let [d,i]=key.split('_');return `<section class="panel pad"><div class="between mb"><h3>${blocks[i].name}</h3>${B('date:'+d,pretty(d,true)+I('right'),'txt')}</div><span class="chip ${r.done?'good':''}">${r.done?'Завершена':r.skip?'Пропущена':'В процессе'}${r.light?' · короче':''}</span>
+ return title('Журнал',u().name+' · история зала и самочувствие')+`<div class="grid"><div class="stack">${rows.map(([key,r])=>{let [d,i]=key.split('_');return `<section class="panel pad"><div class="between mb"><h3>${blocks[i].name}</h3>${B('date:'+d,pretty(d,true)+I('right'),'txt')}</div><span class="chip ${r.done?'good':''}">${r.done?'Завершена':r.skip?'Пропущена':'В процессе'}${r.light?' · короче':r.intro?' · по 1 подходу':''}</span>
  ${r.items.map(x=>{const values=Array.from({length:x.sets},(_,k)=>x.id+'m'+k).filter(a=>r.marks[a]).map(a=>(r.repLog[a]||x.reps)+(r.load[a]?' × '+r.load[a]+' кг':''));return values.length?'<div class="between cardline"><span>'+E[x.id].name+'</span><b class="sm">'+esc(values.join(' / '))+'</b></div>':''}).join('')}${r.note?'<p class="notice mt" style="overflow-wrap:anywhere">'+esc(r.note)+'</p>':''}</section>`}).join('')||'<div class="panel pad"><h3>Пока нет записей</h3><p class="sub mt">Отметь первый подход в тренировке. Здесь появятся повторы, веса и заметки.</p>'+B('nav:plan','К плану','btn dark mt')+'</div>'}</div><aside class="stack">${weekSum()}<section class="panel pad"><h3>Оценка прогресса</h3><p class="prose space">Отмечай самочувствие на следующей пробежке. Сравнивай похожие задания при сходных условиях. Если дважды подряд бежится тяжелее обычного, сократи объём зала и обсуди неделю с тренером.</p></section></aside></div>`
 }
 function pictures(id){
@@ -411,7 +534,7 @@ function detail(id){
 }
 function report(i){
  const r=rec(i), [n,total]=progress(i),a=actual(i),count=a.reduce((s,x)=>s+Array.from({length:x.sets},(_,k)=>r.marks?.[x.id+'m'+k]).filter(Boolean).length,0);
- dialog('Завершение тренировки',`<h2>${blocks[i].name}</h2><p class="mt">${count} рабочих подходов · ${n} из ${total} отметок вместе с разминкой и растяжкой.</p>${n<total?'<p class="alert mt">Остались неотмеченные этапы. Можно закончить раньше, в журнал попадут только выполненные подходы.</p>':''}<label class="mt" style="display:block">Самочувствие<textarea id="feedback" rows="3" maxlength="450" class="wide space" placeholder="Например, оставалось 3 повтора. На следующий день ноги свежие.">${esc(r.note)}</textarea></label>
+ dialog('Завершение тренировки',`<h2>${blocks[i].name}</h2><p class="mt">Рабочие подходы · ${count}. Отметки с разминкой и растяжкой · ${n} из ${total}.</p>${n<total?'<p class="alert mt">Остались неотмеченные этапы. Можно закончить раньше, в журнал попадут только выполненные подходы.</p>':''}<label class="mt" style="display:block">Самочувствие<textarea id="feedback" rows="3" maxlength="450" class="wide space" placeholder="Например, оставалось 3 повтора. На следующий день ноги свежие.">${esc(r.note)}</textarea></label>
  ${B('complete:'+i,count?'Сохранить в журнал':'Отметить пропуск','btn dark full mt')}${B('close','К тренировке','btn full mt')}`)
 }
 function start(i){
@@ -430,6 +553,7 @@ function completeEx(i,id){
 function session(i,id,keep=false){
  const x=E[id],gym=i!==-1,item=gym?actual(i).find(t=>t.id===id):null,r=gym?rec(i):extra(day),m=r.marks||{},locked=!!r.done&&gym;
  const ordered=gym?sequence(i).flat().map(x=>x.id||x):(coach(pos(day)).isRun?runStretch:blocks[0].end),j=ordered.indexOf(id);
+ const main=gym?actual(i):[],stage=item?'Упражнение · '+(main.findIndex(t=>t.id===id)+1)+' из '+main.length:(x.group==='stretch'?'Растяжка':'Разминка');
  activeStep=id;
  const row=(k,t,sub,timerSec,work=false)=>`<div class="set">${B('mark:'+i+':'+id+':'+k,`<span class="check ${m[k]?'on':''}">${m[k]?I('check'):''}</span><span>${esc(t)}<small>${esc(sub)}</small></span>`,'',m[k]?'Снять отметку '+t:'Выполнено · '+t)}
  ${work?`<input aria-label="Факт · повторы или секунды" placeholder="${esc(item.reps)}" data-actual="${i}:${k}" inputmode="numeric" maxlength="5" value="${esc(r.repLog?.[k]||'')}" ${locked?'disabled':''}>`:''}
@@ -451,7 +575,7 @@ function session(i,id,keep=false){
  ${row(id,x.each?'Обе стороны выполнены':'Выполнено',x.reps,x.hold?30:45)}`
  }
  const next=ordered[j+1];
- dialog(x.name,`<div class="between mb"><span class="label">${item?'Зал':x.group==='stretch'?'Растяжка':'Разминка'} · ${j+1} из ${ordered.length}</span>${locked?'<span class="chip good">Завершено</span>':''}</div>${cues(id)}${sets}<div class="between mt">${j>0?sq('open:'+i+':'+ordered[j-1],'left','Предыдущее'):'<span></span>'}${B(next?'open:'+i+':'+next:gym?'finish:'+i:'close',(next?'Дальше':gym?'К итогу':'Закрыть')+I('arrow'),'btn dark')}</div>`,keep)
+ dialog(x.name,`<div class="between mb"><span class="label">${stage}</span>${locked?'<span class="chip good">Завершено</span>':''}</div>${cues(id)}${sets}<div class="between mt">${j>0?sq('open:'+i+':'+ordered[j-1],'left','Предыдущее'):'<span></span>'}${B(next?'open:'+i+':'+next:gym?'finish:'+i:'close',(next?'Дальше':gym?'К итогу':'Закрыть')+I('arrow'),'btn dark')}</div>`,keep)
 }
 function protect(i,id){
  const r=rec(i);
@@ -464,7 +588,7 @@ function optionsList(i,id,q=''){
 function picker(i,id='',origin='build'){
  if(protect(i,id))return dialog('Состав сохранён','Сначала возобнови завершённое занятие или сними отметки с упражнения. Так ты сохранишь историю подходов.');
  pickContext={i,id,origin};
- dialog(id?'Замена упражнения':'Добавить упражнение',`${id?`<p class="mb">Вместо «${E[id].name}» выбери похожее движение. Подходы для разминки и повторы обновятся.</p>`:'<input id="find" class="search" type="search" placeholder="Название, мышцы или инвентарь">'}<div id="options">${optionsList(i,id)}</div>`)
+ dialog(id?'Замена упражнения':'Добавить упражнение',`${id?`<p class="mb">Вместо «${E[id].name}» выбери похожее движение. При замене обновятся разминочные подходы и повторы.</p>`:'<input id="find" class="search" type="search" placeholder="Название, мышцы или инвентарь">'}<div id="options">${optionsList(i,id)}</div>`)
 }
 function choose(id){
  let {i,id:old,origin}=pickContext;
@@ -476,17 +600,33 @@ function choose(id){
 }
 function profiles(){
  dialog('Профили',`<p class="note mb">На каждом устройстве выбери свой профиль. Данные не синхронизируются. На одном устройстве оба профиля доступны без пароля.</p>
- ${db.users.map((p,j)=>B('profile:'+j,`<span aria-hidden="true" class="avatar ${j?'alt':''}">${initial(p)}</span><span class="grow"><b>${esc(p.name)}</b><small style="display:block">100 м · ${j?'20–22 с':'25 с'} по плану 18 декабря</small></span>${db.p===j?I('check'):''}`,'row cardline')).join('')}
+ ${db.users.map((p,j)=>B('profile:'+j,`<span aria-hidden="true" class="avatar ${j?'alt':''}">${initial(p)}</span><span class="grow"><b>${esc(p.name)}</b><small style="display:block">${programs[j].goal} · 8 упражнений</small></span>${db.p===j?I('check'):''}`,'row cardline')).join('')}
  <label class="mt" style="display:block">Имя активного профиля<input id="nickname" class="wide space" maxlength="22" value="${esc(u().name)}"></label>${B('rename','Сохранить имя','btn dark full mt')}`)
 }
 function help(){dialog('Как совместить бег и зал',`<article class="prose"><h3 style="margin-top:0">Бег остаётся главным</h3><p>Для недели 14–20 декабря учтены все пять беговых дней и занятия ОФП. Задания тренера показаны кратко. Точные серии ОФП и СБУ сверяй с его планом. На следующих неделях добавляй новые задания через заметки.</p>
- <p>Понедельник — тяги с опорой после длительной. Во вторник — небольшой объём ног после темповой работы. До ускорений останутся два дня. В пятницу — короткая тренировка верха без дополнительной нагрузки на ноги. В двойной день сначала бег. Разделяй интенсивную пробежку и зал минимум тремя часами, лучше четырьмя–шестью.</p>
- <h3>Разминка и вес</h3><p>После общего разогрева сделай лёгкие пробные подходы перед каждым упражнением. Например, если рабочий вес 20 кг, для основного тренажёра попробуй 8 повторов с 8–10 кг, затем 4 с 13–15 кг. Это пример расчёта, а не назначенный вес. Начинай с минимального доступного сопротивления.</p>
- <h3>Первые четыре недели</h3><p>Сначала один рабочий подход, с запасом 3–4 чистых повтора. Если через неделю бег не стал тяжелее, добавь второй подход к одной тяге. На третьей неделе можно добавить один подход к жиму ногами, только если среда и пятница проходят как обычно. На четвёртой оцени восстановление. Не увеличивай одновременно вес и объём.</p>
- <p>Если две тренировки подряд верхняя граница повторов даётся легко и бег не страдает, возьми следующий небольшой шаг веса. Если нарушается техника, снизь вес или пропусти движение. Не догоняй пропущенные подходы накануне длительной.</p>
+ <h3>${programs[db.p].goal}</h3><p>${programs[db.p].priority}</p>
+ <p>В понедельник — тяги с опорой после длительной. Во вторник — умеренная работа на ноги и упражнения для верха. В пятницу — верх тела без дополнительной нагрузки на ноги. В двойной день сначала выполняй задание тренера. Между бегом и залом постарайся оставить 4–6 часов.</p>
+ <h3>Как выбрать вес</h3><p>Разогрейся и сделай пробные подходы перед каждым упражнением. Например, при рабочем весе 20 кг на основном тренажёре попробуй 8 повторов с 8–10 кг, затем 4 с 13–15 кг. Для первого знакомства с движением начни с минимального сопротивления. Оставляй 3–4 повтора в запасе.</p>
+ <h3>Как прибавлять</h3><p>Полный вариант включает 8 упражнений. На первой неделе после перерыва нажми «По 1 подходу». Если бежится как обычно, постепенно возвращай подходы через конструктор. Когда времени или сил мало, «Сократить» оставит до двух упражнений.</p>
+ <p>${programs[db.p].guide}</p>
+ <p>Если две тренировки подряд верхняя граница повторов даётся легко и бег не страдает, возьми следующий небольшой шаг веса. В гравитроне для этого уменьши противовес. Меняй что-то одно — вес или число подходов. Не догоняй пропущенное перед длительной.</p>
+ <h3>Спина и осанка</h3><p>Сохраняй опору в тягах и свободно двигай лопатками. Между подходами меняй положение, пройдись. За рабочим столом тоже полезно периодически менять позу.</p>
  <h3>Когда снизить нагрузку</h3><p>Если ОФП уже нагрузила те же мышцы, они болят или меняется беговой шаг, пропусти соответствующий блок зала. Если боль в спине нарастает или отдаёт в конечность, остановись и обратись к специалисту. При новой слабости или онемении обеих ног, онемении промежности или нарушении мочеиспускания нужна срочная медицинская помощь.</p>
  <h3>Источники</h3><p class="note">${[
- ['Совмещение силовых с бегом','https://pmc.ncbi.nlm.nih.gov/articles/PMC5889786/'],
+ ['Силовые у бегуний-любительниц','https://pubmed.ncbi.nlm.nih.gov/28462571/'],
+ ['Тяжёлые силовые у спортсменок на выносливость','https://pubmed.ncbi.nlm.nih.gov/26953893/'],
+ ['Объём силовых и рост мышц у мужчин','https://pubmed.ncbi.nlm.nih.gov/30153194/'],
+ ['Силовые и рост мышц у женщин и мужчин','https://pubmed.ncbi.nlm.nih.gov/40028215/'],
+ ['Совмещение силовых и бега','https://pubmed.ncbi.nlm.nih.gov/34757594/'],
+ ['Силовые и выносливость у мужчин и женщин','https://pubmed.ncbi.nlm.nih.gov/37847373/'],
+ ['Плечи и лопатки · AAOS','https://orthoinfo.aaos.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/'],
+ ['Осанка и положение тела · NHS','https://www.cuh.nhs.uk/patient-information/myth-busting-about-posture-core-stability-and-lifting/'],
+ ['Питание спортсменок · ISSN','https://pubmed.ncbi.nlm.nih.gov/37221858/'],
+ ['Цикл и силовые нагрузки','https://pubmed.ncbi.nlm.nih.gov/37033884/'],
+ ['Относительный дефицит энергии в спорте · МОК','https://bjsm.bmj.com/content/57/17/1073'],
+ ['Белок для легкоатлетов','https://pubmed.ncbi.nlm.nih.gov/30507259/'],
+ ['Суточная потребность в белке · ISSN','https://pubmed.ncbi.nlm.nih.gov/28642676/'],
+ ['Набор массы у спортсменов · ACSM','https://acsm.org/healthy-weight-gain-athletes/'],
  ['Силовые и экономичность бега','https://pubmed.ncbi.nlm.nih.gov/38165636/'],
  ['Растяжка · Mayo Clinic','https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848'],
  ['Боль в спине · NHS','https://www.nhs.uk/conditions/back-pain/'],
@@ -556,7 +696,11 @@ document.addEventListener('click',event=>{
  case 'start':return start(i);
  case 'go':case 'ready':{let r=get(i);if(r.done)return;r.marks.go=a==='ready'||!r.marks.go;r.skip=false;save();render();if(a==='ready'){stopClock();start(i)}return}
  case 'skip':{let r=get(i);if(Object.values(r.marks).some(Boolean))return report(i);r.skip=!r.skip;break}
- case 'light':{let r=get(i);if(Object.values(r.marks).some(Boolean))return toast('Занятие начато. Можно закончить досрочно.');r.light=!r.light;r.skip=false;break}
+ case 'intro':case 'light':{
+  const r=get(i);
+  if(r.done||Object.values(r.marks).some(Boolean))return toast('Занятие начато. Можно закончить досрочно.');
+  r[a]=!r[a];r[a==='intro'?'light':'intro']=false;r.skip=false;break
+ }
  case 'finish':return report(i);
  case 'complete':{let r=get(i);r.note=$('#feedback').value.trim();r.done=actual(i).some(x=>Array.from({length:x.sets},(_,k)=>r.marks[x.id+'m'+k]).some(Boolean));r.skip=!r.done;return saveAndClose()}
  case 'reopen':get(i).done=false;break;
@@ -572,8 +716,8 @@ document.addEventListener('click',event=>{
  case 'toBlock':if(items(i).some(t=>t.id===z)||rec(i).done)return dialog('Нельзя добавить','Упражнение уже есть в этом занятии или оно завершено.');pickContext={i,id:'',origin:'build'};block=i;view='build';return choose(z);
  case 'move':{let r=currentRec(),a=r.items,j=i+Number(z);if(r.done||!a[j])return;[a[i],a[j]]=[a[j],a[i]];break}
  case 'del':{let r=currentRec();if(protect(block,r.items[i].id))return toast('Подходы уже отмечены');if(r.items.length<=1)return toast('Оставь хотя бы одно упражнение');r.items.splice(i,1);break}
- case 'reset':if(rec(block).done||Object.values(rec(block).marks||{}).some(Boolean))return toast('Уже есть отметки. Состав сохранён.');return dialog('Вернуть исходный состав?',`<p>Изменения выбранной тренировки на эту неделю будут сброшены.</p>${B('resetOK','Вернуть','btn dark full mt')}`);
- case 'resetOK':currentRec().items=defaults()[block].items;currentRec().light=false;return saveAndClose();
+ case 'reset':if(rec(block).done||Object.values(rec(block).marks||{}).some(Boolean))return toast('Уже есть отметки. Состав сохранён.');return dialog('Вернуть исходный состав?',`<p>На эту неделю вернутся 8 упражнений по программе «${programs[db.p].goal}». Твои изменения в этом занятии будут сброшены.</p>${B('resetOK','Вернуть','btn dark full mt')}`);
+ case 'resetOK':currentRec().items=defaults(db.p)[block].items;currentRec().light=false;currentRec().intro=false;return saveAndClose();
  }
  save();render()
 });
