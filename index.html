@@ -190,6 +190,17 @@ ol{padding-left:22px;font-size:15px;margin:13px 0}li{padding-left:2px;margin:8px
 .protein label,.protein .between{font-size:14px}
 .protein #target{white-space:nowrap;letter-spacing:-.03em}
 @media(max-width:365px){.pickFields{grid-template-columns:1fr}.picker .entry .thumb{width:44px;height:46px}.protein .chip{font-size:11px}.picker .entry .open{gap:7px}}
+.legSelect{margin:16px 0 12px}.legSelect [role=group]{display:flex;padding:4px;gap:4px;border-radius:15px;background:var(--wash)}
+.legSelect button{flex:1;min-width:0;min-height:44px;font-weight:620;text-align:center;border-radius:11px}
+.legSelect button[aria-pressed=true]{background:var(--ink);color:white;opacity:1}.legSelect p{margin:8px 0 0}
+.weightHint{display:block;color:var(--green);font-weight:600;margin-top:6px;line-height:1.4}
+.set.recordSet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:12px 0}
+.workInputs{grid-column:1/-1;display:flex;gap:8px;align-items:end;max-width:100%}
+.workInputs label,.starting label{display:flex;flex-direction:column;gap:5px;font-weight:550;min-width:0;font-size:13px;color:var(--muted)}
+.workInputs label{flex:1 1 0;max-width:165px}.workInputs input,.starting input{margin:0;width:100%;height:44px;min-width:0;color:var(--ink);text-align:center;font-size:16px;font-weight:500;line-height:1.2;padding:8px 2px}
+.starting{display:grid;grid-template-columns:minmax(0,1fr) repeat(2, minmax(0,86px));gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.loggedSet{flex-wrap:wrap;gap:4px 12px}.loggedSet b{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:480px){.starting{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.starting b{grid-column:1/-1}.workInputs{gap:6px}.workInputs label{font-size:12px}}
 </style></head>
 <body><header><div id="bar" class="wrap bar"></div></header>
 <main><div class="wrap" id="root"></div></main>
@@ -247,11 +258,11 @@ const blocks=[
   cue:'В тягах держи шею свободно. На обратном движении дай лопаткам разойтись, сохраняя опору грудью.',
   ofp:'Планку с подъёмом ног и твист заменяют «мёртвый жук» и жим Паллофа. Ягодичный мост остаётся. Вместо обратных отжиманий — разгибания на трицепс, вместо скакалки — шаги в разминке.'},
  {name:'Ноги и жим',day:1,warm:['ankle-rocks','bodyweight-squat'],end:runStretch,
-  tip:'Сначала бег. По возможности оставь до зала 4–6 часов. На ноги запланирован один рабочий подход в каждом упражнении. Если шаг изменился или ноги тяжёлые, пропусти этот блок.',
-  cue:'В жиме ногами сохраняй опору спиной и тазом. Останови движение до того, как таз начнёт отрываться.',
-  ofp:'Состав ОФП среды в плане не указан. Для зала выбраны зашагивания, работа на икры, сгибание ног и отведение бедра. Повторять ОФП в среду не нужно.'},
+  tip:'Если сегодня есть бег, начни с него и выбери лёгкий вариант. Между занятиями по возможности оставь 4–6 часов. Если ноги тяжёлые или меняется шаг, пропусти упражнения на ноги.',
+  cue:'В приседе или жиме ногами держи стопы на опоре. В жиме ногами не отрывай таз от спинки.',
+  ofp:'Ноги и односторонние упражнения уже есть в этом занятии. Отдельный круг ОФП в среду не нужен.'},
  {name:'Грудь и спина',day:3,warm:armWarm,end:armStretch,
-  tip:'Завтра ускорения. Оставь ноги свежими, работай с запасом. Восемь упражнений уже включают адаптацию ОФП.',
+  tip:'Оставь 2–3 повтора в запасе. Если завтра быстрый бег, побереги ноги.',
   cue:'В жимах сохраняй контакт со скамьёй. В планке двигайся медленно и следи за положением таза.',
   ofp:'Смена опоры и боковая планка сохранены. Вместо «супермена» — вытяжение на четвереньках, вместо серий отжиманий — жим от груди. Скрестные прыжки заменены шагами без прыжка в разминке.'},
  {name:'Лёгкий верх',day:5,warm:armWarm,end:armStretch,
@@ -259,42 +270,98 @@ const blocks=[
   cue:'В разведениях и тягах не тяни голову вперёд. Если плечи поднимаются к ушам, снизь сопротивление.',
   ofp:'Упражнения пятничной ОФП в плане не перечислены. Здесь акцент на лопатки, плечи и устойчивость корпуса. Лестница и специальные беговые упражнения остаются в пятницу.'}
 ];
+// The kettlebell and dumbbell squats have different illustrations and weight histories.
+E['kettlebell-goblet-squat']={...E['goblet-squat'],id:'kettlebell-goblet-squat',name:'Присед с гирей у груди',equip:'Гиря',reps:'6–8',steps:[
+ 'Возьми гирю за дужку и держи близко к груди. Поставь стопы чуть шире таза.',
+ 'Плавно присядь, направляя колени по линии носков. На выдохе оттолкнись всей стопой.',
+ 'Сохраняй опору на пятки. Начни с 6 повторов и оставь 3–4 в запасе.'
+]};
 // Each pair gives an exercise and its working sets. Warm-ups are counted separately.
 const programs=[
  {goal:'Сила для бега',
-  priority:'В приоритете бег на 10 км. Сохраняй силу, следи за устойчивостью на одной ноге и работой икр. Для спины есть два дня тяг с опорой.',
+  priority:'В приоритете бег на 10 км. Во вторник нагрузка зависит от пробежек. В понедельник и четверг есть тяги с опорой, в субботу — лёгкая работа перед длительной.',
   guide:'Начни с запаса в 3–4 повтора. Сравни самочувствие на пробежках в среду и пятницу с обычным. Если восстанавливаешься хорошо, добавь повтор в заданном диапазоне. Если во время цикла тренироваться тяжелее, снизь объём по самочувствию.',
+  easyLegs:[['kettlebell-goblet-squat',1],['reverse-lunge',1],['seated-leg-curl',1],['dumbbell-chest-press',2],['hip-abduction-machine',1],['scap-push-ups',1],['lateral-raises',2],['band-external-rotation',1]],
   sessions:[
   [['machine-row',2],['lat-pulldown',2],['reverse-pec-deck',2],['tricep-pushdowns',1],['hammer-curls',2],['pallof-press',2],['glute-bridge',1],['dead-bug',2]],
-  [['leg-press',1],['step-ups',1],['seated-leg-curl',1],['chest-press-machine',2],['hip-abduction-machine',1],['seated-calf-raise-machine',1],['lateral-raises',2],['band-external-rotation',2]],
+  [['kettlebell-goblet-squat',2],['dumbbell-reverse-lunge',2],['seated-leg-curl',2],['dumbbell-chest-press',3],['hip-abduction-machine',1],['scap-push-ups',1],['lateral-raises',2],['band-external-rotation',1]],
   [['chest-supported-dumbbell-row',2],['dumbbell-floor-press',2],['close-grip-lat-pulldown',2],['face-pulls',2],['machine-lateral-raise',2],['plank-up-down',1],['knee-side-plank',2],['bird-dog',2]],
-  [['band-row',2],['band-lat-pulldown',1],['band-pull-apart',1],['seated-dumbbell-curl',2],['band-tricep-pushdown',2],['band-external-rotation',2],['band-pallof-press',2],['dead-bug',1]]
+  [['band-row',1],['band-lat-pulldown',1],['band-pull-apart',1],['seated-dumbbell-curl',1],['band-tricep-pushdown',1],['band-external-rotation',1],['band-pallof-press',2],['dead-bug',1]]
  ]},
  {goal:'Набор мышц',
-  priority:'Больше рабочих подходов в тягах, жимах и упражнениях для рук. Объём на ноги ограничен из-за бега с переменой темпа и ускорений.',
+  priority:'Больше подходов в тягах и жимах. В четверг есть наклонный жим с гантелями. На неделе с интенсивным бегом выбирай лёгкий вариант для ног.',
   guide:'Отмечай вес и повторы в тягах, жиме от груди и сгибаниях рук. Начни с 1–2 подходов после перерыва. Возвращай третьи подходы по одному, если мышцы восстановились и бег даётся как обычно.',
+  easyLegs:[['seated-leg-press',1],['step-ups',1],['seated-leg-curl',1],['chest-press-machine',3],['hip-abduction-machine',1],['seated-calf-raise-machine',1],['machine-lateral-raise',2],['cable-external-rotation',1]],
   sessions:[
   [['machine-row',3],['lat-pulldown',3],['reverse-pec-deck',2],['tricep-pushdowns',2],['hammer-curls',3],['pallof-press',2],['glute-bridge',1],['dead-bug',1]],
-  [['seated-leg-press',1],['step-ups',1],['seated-leg-curl',1],['chest-press-machine',3],['hip-abduction-machine',1],['seated-calf-raise-machine',1],['machine-lateral-raise',2],['cable-external-rotation',2]],
-  [['chest-supported-dumbbell-row',3],['chest-press-machine',3],['assisted-pull-up',3],['face-pulls',2],['machine-lateral-raise',2],['plank-up-down',1],['side-plank',2],['bird-dog',2]],
-  [['machine-row',2],['band-lat-pulldown',1],['band-pull-apart',1],['cable-curl',2],['tricep-pushdowns',2],['band-external-rotation',2],['band-pallof-press',2],['dead-bug',1]]
+  [['seated-leg-press',3],['step-ups',1],['seated-leg-curl',2],['chest-press-machine',3],['hip-abduction-machine',1],['seated-calf-raise-machine',1],['machine-lateral-raise',2],['cable-external-rotation',1]],
+  [['chest-supported-dumbbell-row',3],['chest-press-machine',3],['assisted-pull-up',2],['face-pulls',2],['incline-dumbbell-press',2],['plank-up-down',1],['side-plank',2],['bird-dog',2]],
+  [['machine-row',1],['band-lat-pulldown',1],['band-pull-apart',1],['cable-curl',1],['tricep-pushdowns',1],['band-external-rotation',1],['band-pallof-press',2],['dead-bug',1]]
  ]}
 ];
-const defaults=profile=>blocks.map((b,i)=>({day:b.day,name:b.name,items:programs[profile].sessions[i].map(([id,sets])=>({id,sets,reps:E[id].reps}))}));
+const planItems=pairs=>pairs.map(([id,sets])=>({id,sets,reps:E[id].reps}));
+const defaults=profile=>blocks.map((b,i)=>({day:b.day,name:b.name,items:planItems(programs[profile].sessions[i])}));
+const easyLegs=profile=>planItems(programs[profile].easyLegs);
 const oldPlans=[
  ['Спина и руки','machine-row','lat-pulldown','reverse-pec-deck','hammer-curls'],
  ['Ноги и икры','leg-press','seated-leg-curl','seated-calf-raise-machine','hip-abduction-machine'],
  ['Плечи и грудь','machine-lateral-raise','chest-press-machine','face-pulls','cable-curl']
 ];
-const programVersion=3;
+const programVersion=4;
+const layoutsV3=[
+ [
+  'machine-row:2,lat-pulldown:2,reverse-pec-deck:2,tricep-pushdowns:1,hammer-curls:2,pallof-press:2,glute-bridge:1,dead-bug:2',
+  'leg-press:1,step-ups:1,seated-leg-curl:1,chest-press-machine:2,hip-abduction-machine:1,seated-calf-raise-machine:1,lateral-raises:2,band-external-rotation:2',
+  'chest-supported-dumbbell-row:2,dumbbell-floor-press:2,close-grip-lat-pulldown:2,face-pulls:2,machine-lateral-raise:2,plank-up-down:1,knee-side-plank:2,bird-dog:2',
+  'band-row:2,band-lat-pulldown:1,band-pull-apart:1,seated-dumbbell-curl:2,band-tricep-pushdown:2,band-external-rotation:2,band-pallof-press:2,dead-bug:1'
+ ],
+ [
+  'machine-row:3,lat-pulldown:3,reverse-pec-deck:2,tricep-pushdowns:2,hammer-curls:3,pallof-press:2,glute-bridge:1,dead-bug:1',
+  'seated-leg-press:1,step-ups:1,seated-leg-curl:1,chest-press-machine:3,hip-abduction-machine:1,seated-calf-raise-machine:1,machine-lateral-raise:2,cable-external-rotation:2',
+  'chest-supported-dumbbell-row:3,chest-press-machine:3,assisted-pull-up:3,face-pulls:2,machine-lateral-raise:2,plank-up-down:1,side-plank:2,bird-dog:2',
+  'machine-row:2,band-lat-pulldown:1,band-pull-apart:1,cable-curl:2,tricep-pushdowns:2,band-external-rotation:2,band-pallof-press:2,dead-bug:1'
+ ]
+];
+function hasSets(r){
+ return !!(r.done || [r.marks,r.load,r.repLog,r.reserve].some(values=>Object.values(values||{}).some(v=>v===0||Boolean(v))));
+}
+function migrateFourDays(p,next,layouts,exercises){
+ // Keep custom days, dates and logged sets intact. Only untouched defaults can be upgraded.
+ const original=(list,i)=>list?.every(x=>x.reps===exercises[x.id]?.reps)&&list.map(x=>x.id+':'+x.sets).join(',')===layouts[i];
+ p.templates.forEach((t,i)=>{
+  if(original(t.items,i))t.items=structuredClone(next[i].items);
+  else if(i===1)t.customLegs=true;
+ });
+ for(const [key,r] of Object.entries(p.days)){
+  const i=Number(key.split('_')[1]);
+  if(r.legacy||hasSets(r)||r.note||r.skip||r.light||r.intro||r.omit?.length||!original(r.items,i))r.legacy=true;
+  else if(i===1&&!p.templates[i].customLegs)delete p.days[key];
+  else r.items=structuredClone(next[i].items);
+ }
+}
+function selectLegPlan(r,mode,template,easy){
+ if(r.legacy||hasSets(r)||!['easy','full'].includes(mode)||r.variant===mode)return false;
+ const saved=r.variants??={};
+ saved[r.variant||'full']=r.items;
+ r.items=saved[mode]??structuredClone(mode==='easy'?(template.easyItems||easy):template.items);
+ delete saved[mode];
+ r.variant=mode;
+ r.light=r.intro=r.skip=false;
+ return true;
+}
 const previousLayouts=[["machine-row:2,lat-pulldown:2,reverse-pec-deck:2,lateral-raises:2,hammer-curls:2,band-external-rotation:1,pallof-press:2,dead-bug:1","leg-press:1,step-ups:1,seated-leg-curl:1,chest-press-machine:2,hip-abduction-machine:1,seated-calf-raise-machine:1,tricep-pushdowns:2,bird-dog:2","chest-supported-dumbbell-row:2,dumbbell-floor-press:1,close-grip-lat-pulldown:2,face-pulls:2,machine-lateral-raise:2,cable-curl:2,cable-external-rotation:1,band-pallof-press:2"],["machine-row:3,lat-pulldown:3,reverse-pec-deck:2,machine-lateral-raise:2,hammer-curls:3,band-external-rotation:1,pallof-press:2,dead-bug:1","seated-leg-press:1,step-ups:1,seated-leg-curl:1,chest-press-machine:3,hip-abduction-machine:1,seated-calf-raise-machine:1,tricep-pushdowns:3,bird-dog:2","chest-supported-dumbbell-row:3,chest-press-machine:2,assisted-pull-up:3,face-pulls:2,machine-lateral-raise:2,cable-curl:3,cable-external-rotation:1,band-pallof-press:2"]];
 function upgradePlans(p,profile){
  if(p.programVersion>=programVersion)return;
  const next=defaults(profile),prev=previousLayouts[profile];
+ if(p.programVersion===3||p.templates.length===4){
+  migrateFourDays(p,next,layoutsV3,E);
+  p.programVersion=programVersion;
+  return;
+ }
  const original=(list,i)=>list?.map(x=>x.id+':'+x.sets+(x.reps===E[x.id]?.reps?'':'*')).join(',')===prev[i]||
   (oldPlans[i]&&list?.length===oldPlans[i].length-1&&list.every((x,j)=>x.id===oldPlans[i][j+1]&&x.sets===1&&x.reps===E[x.id].reps));
  const oldDays=p.templates.map(t=>t.day);
- const busy=r=>r.done||r.skip||r.note||r.light||r.intro||[r.marks,r.load,r.repLog].some(data=>Object.values(data||{}).some(Boolean));
+ const busy=r=>r.skip||r.note||r.light||r.intro||hasSets(r);
  const weeks=new Set([...Object.keys(p.weekdays),...Object.keys(p.days).map(k=>monday(k.split('_')[0]))]);
  for(const week of weeks){
   const before=oldDays.map((d,i)=>p.weekdays[week]?.[i]??d);
@@ -339,15 +406,81 @@ db.users.forEach((p,i)=>{
 });
 // Optional setup values stay in the URL fragment and are removed after the first visit.
 const linkedProfile=()=>profileLinks.indexOf(window.location?.hash?.split('?')[0]);
+const startFields=[
+ ['kettlebell-goblet-squat','Присед с гирей',true],
+ ['dumbbell-reverse-lunge','Выпад назад',false],
+ ['seated-leg-curl','Сгибание ног',false],
+ ['dumbbell-chest-press','Жим гантелей лёжа',true],
+ ['hip-abduction-machine','Разведение бёдер',true],
+ ['lateral-raises','Махи в стороны',false],
+ ['dumbbell-floor-press','Жим на полу',false]
+];
+function parseStarts(text,fields){
+ if(!text)return null;
+ const parts=text.split(',');
+ if(parts.length!==fields.length)return null;
+ const out={};
+ for(const [j,[id,,dual]] of fields.entries()){
+  const pair=parts[j].split('-');
+  if(pair.length!==(dual?2:1)||!pair.every(s=>/^\d{1,3}(?:\.\d{1,2})?$/.test(s)&&Number(s)>0&&Number(s)<=800))return null;
+  out[id]=pair.map(Number);
+ }
+ return out;
+}
 function profileFromLink(){
  const i=linkedProfile();if(i<0)return -1;
- const kg=window.location.hash.match(/\?kg=(\d{2,3}(?:\.\d)?)$/)?.[1];
- if(kg){
-  if(!db.users[i].mass&&+kg>=30&&+kg<=250)db.users[i].mass=kg;
-  window.history?.replaceState(null,'',profileLinks[i]);
+ const params=new URLSearchParams(window.location.hash.split('?')[1]||'');
+ const kg=params.get('kg');
+ if(kg&&!db.users[i].mass&&/^\d{2,3}(?:\.\d)?$/.test(kg)&&+kg>=30&&+kg<=250)db.users[i].mass=kg;
+ if(i===0&&params.has('start')){
+  const starts=parseStarts(params.get('start'),startFields);
+  if(starts)db.users[0].starts??=starts;
  }
+ if(params.has('kg')||params.has('start'))window.history?.replaceState(null,'',profileLinks[i]);
  return i;
 }
+function editStarts(){
+ if(db.p!==0)return;
+ const field=(id,j,label)=>`<label class="note">${label}<input type="number" min="0" max="800" step="0.01" inputmode="decimal" placeholder="кг" id="start-${id}-${j}" value="${esc(u().starts?.[id]?.[j]??'')}"></label>`;
+ dialog('Стартовые веса',`<p>Для гантелей укажи вес одной. Для тренажёров используй ориентиры только на той же модели. Пустое поле оставит подсказку «Запиши вес».</p>
+ ${startFields.map(([id,name,dual])=>`<div class="starting"><b>${name}</b>${field(id,0,dual?'Полный':'Вес, кг')}${dual?field(id,1,'Лёгкий'):id==='dumbbell-reverse-lunge'?'<small>Лёгкий — без веса</small>':''}</div>`).join('')}
+ <p class="note mt">Веса хранятся в этом браузере. В журнал попадут только введённые тобой результаты.</p>${B('saveStarts','Сохранить','btn dark full mt')}`);
+}
+function saveStarts(){
+ if(db.p!==0)return;
+ const out={};
+ for(const [id,,dual] of startFields){
+  out[id]=[];
+  for(let j=0;j<(dual?2:1);j++){
+   const input=$('#start-'+id+'-'+j);
+   if(!input.checkValidity()){input.reportValidity();return}
+   out[id].push(input.valueAsNumber>0?input.valueAsNumber:null);
+  }
+ }
+ u().starts=out;
+ saveAndClose();
+}
+function suggestedWeight(i,id){
+ if(db.p!==0||rec(i).legacy||!((i===1&&id!=='dumbbell-floor-press')||(i===2&&id==='dumbbell-floor-press')))return null;
+ const v=u().starts?.[id];
+ return v?.[v.length===2&&legVariant()==='easy'?1:0]||null;
+}
+function usesBand(id){return ['Резинка','Мини-лента'].includes(E[id].equip)}
+function loadHint(i,id){
+ if(rec(i).legacy)return '';
+ const e=E[id],start=suggestedWeight(i,id),one=/гантел/i.test(e.equip);
+ if(usesBand(id))return 'Запиши № ленты · 1 лёгкая, 2 средняя';
+ if(!weighted(id))return ['reverse-lunge','glute-bridge'].includes(id)?'Без веса':'';
+ if(start)return (id==='dumbbell-floor-press'?'Для пробы · ':'Старт · ')+numberRu(start)+' кг'+(one?' в каждой руке':'');
+ if(id==='assisted-pull-up')return 'Запиши вес противовеса';
+ return one?'Запиши вес одной гантели':e.equip==='Блок'?'Запиши вес блока':'Запиши вес';
+}
+function exerciseHint(i,id){
+ const hint=loadHint(i,id);
+ return hint?'<small class="weightHint">'+esc(hint)+'</small>':'';
+}
+function reserveGoal(i,id){return i===3?'4–5':i===1&&E[id].area==='Ноги'?'3–4':'2–3'}
+
 const requested=profileFromLink();
 if(requested>=0)db.p=requested;
 if(persistent)try{localStorage.setItem(storageKey,JSON.stringify(db))}catch{persistent=false}
@@ -359,8 +492,46 @@ const planWeek=()=>monday(day), current=()=>planWeek()===FIRST;
 const sessionDate=i=>shift(planWeek(),u().weekdays[planWeek()]?.[i]??u().templates[i].day);
 const which=()=>blocks.findIndex((b,i)=>sessionDate(i)===day);
 const rec=(i,d=sessionDate(i))=>u().days[d+'_'+i]||{};
-function get(i){const k=sessionDate(i)+'_'+i;return u().days[k]??={items:structuredClone(u().templates[i].items),marks:{},load:{},repLog:{}}}
-const items=i=>rec(i).items||u().templates[i].items;
+function defaultLegVariant(){
+ const t=u().templates[1];
+ if(t.customLegs)return 'full';
+ const d=sessionDate(1);
+ return planWeek()===FIRST||coach(pos(d),d).isRun?'easy':'full';
+}
+function legVariant(){
+ const r=rec(1);
+ return r.variant||(r.items?'full':defaultLegVariant());
+}
+function items(i){
+ const t=u().templates[i];
+ if(rec(i).items)return rec(i).items;
+ return i===1&&legVariant()==='easy'?(t.easyItems||easyLegs(db.p)):t.items;
+}
+function get(i){
+ const key=sessionDate(i)+'_'+i;
+ return u().days[key]??={items:structuredClone(items(i)),...(i===1?{variant:legVariant()}:{}),marks:{},load:{},repLog:{},reserve:{}};
+}
+function legControl(i){
+ if(i!==1||rec(i).legacy)return '';
+ const mode=legVariant(),locked=hasSets(rec(i));
+ const tab=(v,name)=>`<button type="button" data-a="variant:${v}" aria-pressed="${mode===v}" ${locked?'disabled':''}>${name}</button>`;
+ return `<div class="legSelect"><div role="group" aria-label="Вариант тренировки">${tab('full','Полный')}${tab('easy','Лёгкий')}</div><p class="note">${locked?'Вариант закреплён за этой тренировкой.':mode==='easy'?'Для дня с бегом или перед скоростной работой. Сначала пробежка, затем зал.':'Если сегодня нет бега, завтра лёгкое задание и ноги восстановились. Иначе выбери лёгкий вариант.'}</p></div>`;
+}
+function rememberPlan(i){
+ const t=u().templates[i],easy=i===1&&legVariant()==='easy'&&!rec(i).legacy;
+ t[easy?'easyItems':'items']=structuredClone(items(i));
+ if(i===1&&!easy)delete t.customLegs;
+}
+function resetSession(i){
+ const r=get(i);
+ if(hasSets(r))return toast('В тренировке уже есть записи.');
+ r.items=i===1&&legVariant()==='easy'?easyLegs(db.p):defaults(db.p)[i].items;
+ r.light=r.intro=false;
+ delete r.legacy;
+ if(i===1)r.variant=legVariant();
+ saveAndClose();
+}
+
 const light=i=>rec(i).light;
 const actual=i=>items(i).filter(x=>!light(i)||(!['squat','single','chest','press'].includes(E[x.id].group)&&!rec(i).omit?.includes(x.id))).slice(0,light(i)?2:50).map(x=>({...x,sets:light(i)||rec(i).intro?1:x.sets}));
 function coach(j,d=shift(planWeek(),j)){
@@ -387,7 +558,24 @@ document.addEventListener('error',e=>{const img=e.target;if(img.tagName!=='IMG')
 const qty=x=>esc(x.reps)+(E[x.id].each?' на сторону':'');
 const duration=sec=>Math.floor(sec/60)+':'+pad(sec%60);
 const weighted=id=>!['Без инвентаря','Коврик','Опора','Мини-лента','Степ','Скамья','Резинка','Стена','Дверной проём','Фитбол','Петли','Слайдеры','Турник'].includes(E[id].equip);
-function warmFor(id){
+function specificWarmup(i,id){
+ if(i!==1||db.p!==0||rec(i).legacy)return null;
+ const easy=legVariant()==='easy',pair=u().starts?.[id],weight=suggestedWeight(i,id);
+ if(id==='kettlebell-goblet-squat'){
+  const prep=['8 приседов без веса'];
+  if(!easy)prep.push(pair?.[1]&&pair[1]<weight?'4 повтора с гирей '+numberRu(pair[1])+' кг':'4 повтора с лёгкой гирей');
+  return prep;
+ }
+ if(id==='dumbbell-reverse-lunge')return ['4 выпада на каждую ногу без веса'];
+ if(id==='dumbbell-chest-press'){
+  const prep=easy?weight/2:pair?.[1];
+  return [prep&&prep<weight?'8 повторов с гантелями по '+numberRu(prep)+' кг':'8 повторов с лёгкими гантелями'];
+ }
+ return null;
+}
+function warmFor(id,i=-1){
+ const custom=specificWarmup(i,id);
+ if(custom)return custom;
  const e=E[id];
  if(id==='suitcase-carry')return ['6 шагов на сторону с лёгким весом'];
  if(id==='scap-pulls')return ['3 раза с опорой стопами'];
@@ -405,7 +593,7 @@ function sequence(i,a=actual(i)){
  const s=[...(lower?runStretch:[]),...(upper?blocks[0].end:[])];
  return [[...new Set(w.length?w:blocks[i].warm)].filter(x=>!a.some(y=>y.id===x)),a,[...new Set(s.length?s:blocks[i].end)]];
 }
-function tasks(i){let [w,a,s]=sequence(i);return ['go',...w,...a.flatMap(x=>[...warmFor(x.id).map((_,k)=>x.id+'w'+k),...Array.from({length:x.sets},(_,k)=>x.id+'m'+k)]),...s]}
+function tasks(i){let [w,a,s]=sequence(i);return ['go',...w,...a.flatMap(x=>[...warmFor(x.id,i).map((_,k)=>x.id+'w'+k),...Array.from({length:x.sets},(_,k)=>x.id+'m'+k)]),...s]}
 function progress(i){let all=tasks(i),n=all.filter(k=>rec(i).marks?.[k]).length;return [n,all.length]}
 function toast(s){let t=$('#toast');t.hidden=false;t.textContent=s;clearTimeout(noticeId);noticeId=setTimeout(()=>t.hidden=true,3200)}
 function dialog(title,html,keep=false){let scroll=modal.scrollTop;$('#inside').innerHTML=`<div class="dhead between"><h3 id="modalName">${esc(title)}</h3>${sq('close','close','Закрыть')}</div><div class="dbody">${html}</div>`;if(!modal.open)modal.showModal();modal.scrollTop=keep?scroll:0}
@@ -477,11 +665,11 @@ const check=(action,on,t)=>B(action,on?I('check'):'','check '+(on?'on':''),t);
 function weekSum(){const completed=blocks.filter((b,i)=>rec(i).done).length;return `<section class="panel pad"><div class="between"><h3>Зал за неделю</h3><h3>${completed} / ${blocks.length}</h3></div><div class="segs">${blocks.map((b,i)=>'<i class="'+(rec(i).done?'filled':'')+'"></i>').join('')}</div>${blocks.map((b,i)=>B('date:'+sessionDate(i),`<span>${WEEK[pos(sessionDate(i))]} · ${esc(u().templates[i].name)}</span>${I(rec(i).done?'check':'right')}`,'between cardline sm')).join('')}</section>`}
 function entry(id,i,kind='main',idx=-1){
  const x=E[id],r=i<0?extra(day):rec(i),y=kind==='main'?actual(i).find(n=>n.id===id):null;
- const done=y?Array.from({length:y.sets},(_,n)=>r.marks?.[id+'m'+n]).every(Boolean)&&warmFor(id).every((a,n)=>r.marks?.[id+'w'+n]):r.marks?.[id];
+ const done=y?Array.from({length:y.sets},(_,n)=>r.marks?.[id+'m'+n]).every(Boolean)&&warmFor(id,i).every((a,n)=>r.marks?.[id+'w'+n]):r.marks?.[id];
  const desc=y?`${y.sets} × ${qty(y)} · ${x.rest} с отдыха`:qty(x);
- return `<div class="entry">${B('open:'+i+':'+id,photo(id,'end')+`<div class="grow"><b>${esc(x.name)}</b><small>${desc}</small>${y?'<small>'+warmText(id)+'</small>':''}</div>`,'open')}${y&&!r.done?sq('swap:'+i+':'+id+':session','swap','Заменить '+x.name):''}${B('open:'+i+':'+id,I(done?'check':'right'),'square '+(done?'done':''),'Техника и подходы · '+x.name)}</div>`
+ return `<div class="entry">${B('open:'+i+':'+id,photo(id,'end')+`<div class="grow"><b>${esc(x.name)}</b><small>${desc}</small>${y?'<small>'+warmText(id,i)+'</small>'+exerciseHint(i,id):''}</div>`,'open')}${y&&!r.done?sq('swap:'+i+':'+id+':session','swap','Заменить '+x.name):''}${B('open:'+i+':'+id,I(done?'check':'right'),'square '+(done?'done':''),'Техника и подходы · '+x.name)}</div>`
 }
-const warmText=id=>warmFor(id).length===2?'2 разминочных подхода':'1 разминочный подход';
+const warmText=(id,i=-1)=>warmFor(id,i).length===2?'2 разминочных подхода':'1 разминочный подход';
 function closeout(i,ids,open=true){return `<details class="panel" ${open?'open':''}><summary class="between summary"><div><h3>Растяжка</h3><div class="sub">30 секунд на сторону · без рывков и боли</div></div>${I('down')}</summary>${ids.map(id=>entry(id,i,'end')).join('')}</details>`}
 function hero(i,c){
  const gym=i>=0,r=gym?rec(i):extra(day),bl=blocks[i],count=gym?progress(i):[],run=!gym&&c.isRun;
@@ -495,7 +683,7 @@ function timePlan(i,a=actual(i)){
  let working=0,preps=0,seconds=0;
  // Account for rest after the final set within the transition, never twice.
  for(const x of a){
-  const e=E[x.id],sides=e.each?2:1,pre=warmFor(x.id);
+  const e=E[x.id],sides=e.each?2:1,pre=warmFor(x.id,i);
   const range=x.reps.match(/\d+/g)?.map(Number)||[10],reps=(range[0]+range.at(-1))/2;
   const workTime=(e.hold||x.reps.includes('шаг')?reps:reps*3.5)*sides+(e.each?10:0);
   for(const set of pre){
@@ -516,17 +704,18 @@ function budget(i,a=actual(i)){
  return `<details class="budget"><summary><span>Около ${t.approx} мин в зале<small>Рабочие подходы · ${t.working} &nbsp; Разминочные · ${t.preps}</small></span>${I('down')}</summary>
  <div class="rail" aria-hidden="true">${parts.map(([,n])=>'<span style="flex:'+n+'"></span>').join('')}</div>
  ${parts.map(([name,n])=>'<div class="between"><span>'+name+'</span><b>'+n+' мин</b></div>').join('')}
- <p class="note">Зал планируем на 60–90 минут. В оценку входят разминочные подходы, паузы и примерно 2–3 минуты между упражнениями на отдых и смену оборудования. Бег и ОФП считаются отдельно.</p></details>`
+ <p class="note">В оценку входят разминочные подходы, паузы и примерно 2–3 минуты между упражнениями на отдых и смену оборудования. Бег в расчёт не входит. ОФП уже включена в зал.</p></details>`
 }
 function gymBody(i){
  const r=rec(i),[w,a,s]=sequence(i),[n,total]=progress(i),b=blocks[i];
  const moved=pos(day)!==b.day;
- const caution=moved?'Сверь время с тренером. Не ставь тяжёлую работу ног ближе чем за сутки до быстрого бега. После бега оставь несколько часов до зала.':!current()?'Сверь нагрузку с новым заданием тренера. '+(i===3?'Перед длительной оставь 4–5 повторов в запасе.':'Сначала бег, затем зал, если они в один день.'):b.tip;
+ const caution=i===1&&!r.legacy?(db.p?'В жиме ногами удерживай поясницу и таз у спинки. Для зашагиваний выбери низкую ступень.':'Сначала 8 приседов без веса. В выпадах считай повторы на каждую ногу. На новом тренажёре начни с минимума.'):moved?'Сверь время с тренером. Не ставь тяжёлую работу ног ближе чем за сутки до быстрого бега. После бега оставь несколько часов до зала.':!current()&&i!==0?'Сверь нагрузку с новым заданием тренера. '+(i===3?'Перед длительной оставь 4–5 повторов в запасе.':'Сначала бег, затем зал, если они в один день.'):b.tip;
  const mode=r.light?'До двух упражнений':r.intro?'По одному подходу':'Полная тренировка';
  const label=r.done?'Тренировка завершена':r.skip?'Сегодня без зала':programs[db.p].goal;
  return `<section class="panel pad">
  <div class="between"><h3>${label}</h3><span class="chip ${r.done?'good':''}" title="Отметки вместе с разминкой и растяжкой">${n} из ${total}</span></div>
- ${budget(i)}
+  ${legControl(i)}
+  ${budget(i)}
  <p class="prose">${caution}</p>
  ${current()&&!r.legacy?`<details class="ofp"><summary class="between">Как учтена ОФП ${I('down')}</summary><p class="prose">${b.ofp}</p><p class="note">Это исходный вариант. Если ты меняешь упражнение, ориентируйся на список ниже. Отдельно выполнять ОФП не нужно.</p></details>`:''}
  <div class="cue"><b class="sm">Осанка</b><p class="prose">${b.cue}</p></div>
@@ -534,10 +723,10 @@ function gymBody(i){
  ${B('intro:'+i,r.intro?I('check')+' По 1 подходу':'По 1 подходу','btn tiny '+(r.intro?'good':''))}
  ${B('light:'+i,r.light?I('check')+' Короткая':'Сократить','btn tiny '+(r.light?'good':''))}
  ${B('skip:'+i,r.skip?'Вернуть занятие':'Пропустить зал','btn tiny')}
- ${B('help','Как выбрать вес','txt')}</div>`:''}
+ ${B('help','Как выбрать вес','txt')}${db.p===0&&[1,2].includes(i)?B('starts','Стартовые веса','txt'):''}</div>`:''}
  ${r.light||r.intro?'<p class="note mt">'+mode+'. Разминка и растяжка сохранены.'+(!r.done?' Нажми выбранную кнопку ещё раз, чтобы вернуть полный объём.':'')+'</p>':''}</section>
  <details class="panel"><summary class="between summary"><div><h3>Разминка</h3><div class="sub">5–8 мин легко и суставная разминка</div></div>${I('down')}</summary><div class="entry"><div class="grow"><b>Ходьба или велотренажёр</b><small>5–8 мин в разговорном темпе</small></div>${check('go:'+i,r.marks?.go,'Отметить общий разогрев')}</div>${w.map(id=>entry(id,i,'warm')).join('')}</details>
- <section class="panel"><div class="between head"><h3>Упражнения · ${a.length}</h3>${B('builder:'+i,I('build')+' Изменить','txt')}</div><p class="note" style="padding:0 22px 16px">Разминочные подходы указаны отдельно. Оставляй ${i===3?'4–5':'3–4'} чистых повторений в запасе.</p>${a.map(x=>entry(x.id,i)).join('')||'<p class="pad">Подходящих упражнений нет. Выбери отдых или измени состав.</p>'}</section>
+ <section class="panel"><div class="between head"><h3>Упражнения · ${a.length}</h3>${B('builder:'+i,I('build')+' Изменить','txt')}</div><p class="note" style="padding:0 22px 16px">Разминочные подходы указаны отдельно. ${i===1?'Оставляй 3–4 повтора в запасе на ноги и 2–3 на верх.':'Оставляй '+(i===3?'4–5':'2–3')+' повтора в запасе.'}</p>${a.map(x=>entry(x.id,i)).join('')||'<p class="pad">Подходящих упражнений нет. Выбери отдых или измени состав.</p>'}</section>
  ${closeout(i,s)}${r.done?B('reopen:'+i,'Возобновить тренировку','btn white full'):r.skip?'':B('finish:'+i,'Завершить тренировку '+I('check'),'btn dark full')}`
 }
 function plan(){
@@ -547,8 +736,8 @@ function plan(){
 function build(){
  const b=blocks[block],r=rec(block),list=items(block),mistimed=block===1&&[3,5].includes(pos(sessionDate(block)));
  return title('Конструктор','У каждого профиля свой план.',datebar())+`<div class="filters mb">${blocks.map((x,j)=>B('block:'+j,WEEK[pos(sessionDate(j))]+' · '+esc(u().templates[j].name),block===j?'active':'')).join('')}</div>
- <div class="grid"><div class="stack"><section class="panel"><div class="head"><div class="between"><h2>${esc(u().templates[block].name)}</h2>${B('planBlock:'+block,'К плану '+I('arrow'),'txt')}</div><p class="note space">${pretty(sessionDate(block),true)} · Полный вариант · ${list.length} упр.</p>${budget(block,list)}${r.light||r.intro?'<p class="note">На эту дату включён облегчённый режим. В конструкторе показан полный состав.</p>':''}</div>
- ${list.map(({id,reps,sets},j)=>`<div class="entry buildrow">${B('detail:'+id,photo(id,'end')+`<div class="grow"><b>${esc(E[id].name)}</b><small>${warmText(id)} · ${E[id].rest} с отдыха</small></div>`,'open')}
+ <div class="grid"><div class="stack"><section class="panel"><div class="head"><div class="between"><h2>${esc(u().templates[block].name)}</h2>${B('planBlock:'+block,'К плану '+I('arrow'),'txt')}</div><p class="note space">${pretty(sessionDate(block),true)} · ${block===1&&!r.legacy?(legVariant()==='easy'?'Лёгкий вариант':'Полный вариант'):'План'} · ${list.length} упр.</p>${legControl(block)}${budget(block,list)}${r.light||r.intro?'<p class="note">На эту дату включён облегчённый режим. Здесь показан состав до сокращения.</p>':''}</div>
+ ${list.map(({id,reps,sets},j)=>`<div class="entry buildrow">${B('detail:'+id,photo(id,'end')+`<div class="grow"><b>${esc(E[id].name)}</b><small>${warmText(id,block)} · ${E[id].rest} с отдыха</small>${exerciseHint(block,id)}</div>`,'open')}
  <div class="ctrl"><select aria-label="Рабочие подходы, ${esc(E[id].name)}" data-sets="${j}">${[1,2,3,4].map(v=>'<option '+(sets===v?'selected':'')+'>'+v+'</option>').join('')}</select> × <input data-rep="${j}" value="${esc(reps)}" maxlength="16" aria-label="Повторы, ${esc(E[id].name)}">
  ${sq('move:'+j+':-1','up','Выше')+sq('move:'+j+':1','down','Ниже')+sq('swap:'+block+':'+id+':build','swap','Заменить '+E[id].name)+sq('del:'+j,'close','Убрать '+E[id].name)}</div></div>`).join('')}
  <div class="pad actions">${B('add',I('plus')+' Добавить','btn dark')}${B('reset','Вернуть план из 8 упражнений','btn')}</div></section>
@@ -624,9 +813,9 @@ function food(){
  <section id="reminders" class="panel pad">${reminders()}</section></aside></div>`
 }
 function log(){
- const rows=Object.entries(u().days).filter(([k,r])=>r.done||r.skip||Object.values(r.marks).some(Boolean)||r.note).sort((a,b)=>b[0].localeCompare(a[0]));
- return title('Журнал',u().name+' · история зала и самочувствие')+`<div class="grid"><div class="stack">${rows.map(([key,r])=>{let [d,i]=key.split('_');return `<section class="panel pad"><div class="between mb"><h3>${blocks[i].name}</h3>${B('date:'+d,pretty(d,true)+I('right'),'txt')}</div><span class="chip ${r.done?'good':''}">${r.done?'Завершена':r.skip?'Пропущена':'В процессе'}${r.light?' · короче':r.intro?' · по 1 подходу':''}</span>
- ${r.items.map(x=>{const values=Array.from({length:x.sets},(_,k)=>x.id+'m'+k).filter(a=>r.marks[a]).map(a=>(r.repLog[a]||x.reps)+(r.load[a]?' × '+r.load[a]+' кг':''));return values.length?'<div class="between cardline"><span>'+E[x.id].name+'</span><b class="sm">'+esc(values.join(' / '))+'</b></div>':''}).join('')}${r.note?'<p class="notice mt" style="overflow-wrap:anywhere">'+esc(r.note)+'</p>':''}</section>`}).join('')||'<div class="panel pad"><h3>Пока нет записей</h3><p class="sub mt">Отметь первый подход в тренировке. Здесь появятся повторы, веса и заметки.</p>'+B('nav:plan','К плану','btn dark mt')+'</div>'}</div><aside class="stack">${weekSum()}<section class="panel pad"><h3>Оценка прогресса</h3><p class="prose space">Отмечай самочувствие на следующей пробежке. Сравнивай похожие задания при сходных условиях. Если дважды подряд бежится тяжелее обычного, сократи объём зала и обсуди неделю с тренером.</p></section></aside></div>`
+ const rows=Object.entries(u().days).filter(([k,r])=>r.done||r.skip||Object.values(r.marks||{}).some(Boolean)||r.note).sort((a,b)=>b[0].localeCompare(a[0]));
+ return title('Журнал',u().name+' · история зала и самочувствие')+`<div class="grid"><div class="stack">${rows.map(([key,r])=>{let [d,i]=key.split('_');return `<section class="panel pad"><div class="between mb"><h3>${blocks[i].name}</h3>${B('date:'+d,pretty(d,true)+I('right'),'txt')}</div><span class="chip ${r.done?'good':''}">${r.done?'Завершена':r.skip?'Пропущена':'В процессе'}${r.variant==='easy'?' · лёгкий вариант':r.variant==='full'?' · полный вариант':''}${r.light?' · короче':r.intro?' · по 1 подходу':''}</span>
+ ${r.items.map(x=>{const values=Array.from({length:x.sets},(_,k)=>x.id+'m'+k).filter(a=>r.marks?.[a]).map(a=>logSet(r,x,a));return values.length?'<div class="between cardline loggedSet"><span>'+E[x.id].name+'</span><b class="sm">'+esc(values.join(' / '))+'</b></div>':''}).join('')}${r.note?'<p class="notice mt" style="overflow-wrap:anywhere">'+esc(r.note)+'</p>':''}</section>`}).join('')||'<div class="panel pad"><h3>Пока нет записей</h3><p class="sub mt">Отметь первый подход в тренировке. Здесь появятся повторы, веса и заметки.</p>'+B('nav:plan','К плану','btn dark mt')+'</div>'}</div><aside class="stack">${weekSum()}<section class="panel pad"><h3>Оценка прогресса</h3><p class="prose space">Отмечай самочувствие на следующей пробежке. Сравнивай похожие задания при сходных условиях. Если дважды подряд бежится тяжелее обычного, сократи объём зала и обсуди неделю с тренером.</p></section></aside></div>`
 }
 function pictures(id){
  const x=E[id],frames=x.hold?[['hold','Удержание']]:['arm-circles','step-jack'].includes(id)?[['start','Начало'],['mid','Движение'],['end','Конец']]:[['start','Начало'],['end','Конец']];
@@ -653,24 +842,52 @@ function start(i){
 }
 function completeEx(i,id){
  const r=rec(i),x=actual(i).find(e=>e.id===id);
- return x?[...warmFor(id).map((_,k)=>id+'w'+k),...Array.from({length:x.sets},(_,k)=>id+'m'+k)].every(k=>r.marks?.[k]):r.marks?.[id]
+ return x?[...warmFor(id,i).map((_,k)=>id+'w'+k),...Array.from({length:x.sets},(_,k)=>id+'m'+k)].every(k=>r.marks?.[k]):r.marks?.[id]
+}
+function workInputs(i,id,item,r,k,t,locked){
+ const e=E[id],band=usesBand(id),disabled=locked?'disabled':'';
+ const input=(key,label,value,placeholder,attrs)=>`<label>${label}<input aria-label="${label} · ${esc(t)}" ${attrs} placeholder="${esc(placeholder)}" data-${key}="${i}:${k}" value="${esc(value)}" ${disabled}></label>`;
+ const reps=input('actual',e.hold?'Секунды':'Повторы',r.repLog?.[k],item.reps,'inputmode="numeric" maxlength="4"');
+ let load='';
+ if(weighted(id))load=input('kg',id==='assisted-pull-up'?'Помощь, кг':'Вес, кг',r.load?.[k],suggestedWeight(i,id)||'кг','type="number" min="0" max="800" step="0.25" inputmode="decimal"');
+ if(band)load=input('band','№ ленты',r.load?.[k],'1 или 2','inputmode="numeric" maxlength="1"');
+ const reserve=e.hold?'':input('reserve','Запас',r.reserve?.[k],reserveGoal(i,id),'inputmode="numeric" maxlength="2"');
+ return `<div class="workInputs">${load}${reps}${reserve}</div>`;
+}
+function logSet(record,exercise,key){
+ const load=record.load?.[key],reserve=record.reserve?.[key];
+ const qty=record.repLog?.[key]?(record.repLog[key]+(E[exercise.id].hold?' с':'')):exercise.reps;
+ return qty+(load?(usesBand(exercise.id)?' · лента №'+load:' × '+load+' кг'):'')+(reserve!=null&&reserve!==''?' · запас '+reserve:'');
+}
+function recordSetInput(r,k,kind,value,weights){
+ if(r.done)return '';
+ if(kind==='kg'||kind==='band'){
+  const v=kind==='band'?value.replace(/[^12]/g,'').slice(0,1):Number(value)>=0&&Number(value)<=800?value:'';
+  (r.load??={})[k]=v;
+  if(r.marks?.[k]&&v&&/m\d+$/.test(k))weights[k.replace(/m\d+$/,'')]=v;
+  return v;
+ }
+ const v=value.replace(/\D/g,'').slice(0,kind==='reserve'?2:4);
+ const dest=kind==='reserve'?(r.reserve??={}):(r.repLog??={});
+ dest[k]=v;
+ return v;
 }
 function session(i,id,keep=false){
  const x=E[id],gym=i!==-1,item=gym?actual(i).find(t=>t.id===id):null,r=gym?rec(i):extra(day),m=r.marks||{},locked=!!r.done&&gym;
  const ordered=gym?sequence(i).flat().map(x=>x.id||x):(coach(pos(day)).isRun?runStretch:blocks[0].end),j=ordered.indexOf(id);
  const main=gym?actual(i):[],stage=item?'Упражнение · '+(main.findIndex(t=>t.id===id)+1)+' из '+main.length:(x.group==='stretch'?'Растяжка':'Разминка');
  activeStep=id;
- const row=(k,t,sub,timerSec,work=false)=>`<div class="set">${B('mark:'+i+':'+id+':'+k,`<span class="check ${m[k]?'on':''}">${m[k]?I('check'):''}</span><span>${esc(t)}<small>${esc(sub)}</small></span>`,'',m[k]?'Снять отметку '+t:'Выполнено · '+t)}
- ${work?`<input aria-label="Факт · повторы или секунды" placeholder="${esc(item.reps)}" data-actual="${i}:${k}" inputmode="numeric" maxlength="5" value="${esc(r.repLog?.[k]||'')}" ${locked?'disabled':''}>`:''}
- ${weighted(id)&&item?`<input aria-label="Вес в кг · ${esc(t)}" type="number" min="0" max="800" step="0.25" placeholder="кг" inputmode="decimal" data-kg="${i}:${k}" value="${esc(r.load?.[k]??'')}" ${locked?'disabled':''}>`:''}
- ${sq('timer:'+timerSec,'timer','Таймер на '+timerSec+' с')}</div>`;
+ const row=(k,t,sub,timerSec,work=false)=>`<div class="set ${work?'recordSet':''}">${B('mark:'+i+':'+id+':'+k,`<span class="check ${m[k]?'on':''}">${m[k]?I('check'):''}</span><span>${esc(t)}<small>${esc(sub)}</small></span>`,'',m[k]?'Снять отметку '+t:'Выполнено · '+t)}
+  ${!work&&weighted(id)&&item?`<input aria-label="Вес в кг · ${esc(t)}" type="number" min="0" max="800" step="0.25" placeholder="кг" inputmode="decimal" data-kg="${i}:${k}" value="${esc(r.load?.[k]??'')}" ${locked?'disabled':''}>`:''}
+  ${sq('timer:'+timerSec,'timer','Таймер на '+timerSec+' с')}
+  ${work?workInputs(i,id,item,r,k,t,locked):''}</div>`;
  let sets='';
  if(item){
   const last=u().weights[id];
-  sets=`<h4 class="mt">Разминочные подходы</h4><p class="note space">${warmFor(id)[0].includes('%')?'Проценты от рабочего веса этого упражнения. Округляй вниз. Если минимальная нагрузка выше, выбери лёгкий вариант без веса. ':''}Отдых 45–60 с. Эти подходы не входят в рабочие.</p>
- ${warmFor(id).map((t,k)=>row(id+'w'+k,'Разминка '+(k+1),t,45)).join('')}
- <h4 class="mt">Рабочие подходы</h4><p class="note space">${qty(item)} · отдых ${x.rest} с. Оставь в запасе ещё ${i===3?'4–5':'3–4'} чистых повторений.</p>
- <p class="note space">Запиши результат ${x.hold?'в секундах':'в повторах'}${weighted(id)?' и вес в кг'+(id==='assisted-pull-up'?' (помощь)':/гантел/i.test(x.equip)?' (одной гантели)':''):''}. ${last&&weighted(id)?'Последний отмеченный вес — '+esc(last)+' кг.':''}</p>
+  sets=`<h4 class="mt">Разминочные подходы</h4><p class="note space">${warmFor(id,i)[0].includes('%')?'Проценты от рабочего веса этого упражнения. Округляй вниз. Если минимальная нагрузка выше, выбери лёгкий вариант без веса. ':''}Отдых 45–60 с. Эти подходы не входят в рабочие.</p>
+ ${warmFor(id,i).map((t,k)=>row(id+'w'+k,'Разминка '+(k+1),t,45)).join('')}
+ <h4 class="mt">Рабочие подходы</h4><p class="note space">${qty(item)} · отдых ${x.rest} с. ${x.hold?'Сохраняй ровное дыхание.':'Оставь в запасе ещё '+reserveGoal(i,id)+' повтора.'}</p>
+  ${item?exerciseHint(i,id):''}<p class="note space">${x.hold?'Укажи время в секундах.':'«Запас» — сколько повторов ещё получилось бы с хорошей техникой.'} ${/гантел/i.test(x.equip)?'Укажи вес одной гантели. ':''}${last&&weighted(id)?'Последний отмеченный вес — '+esc(last)+' кг.':last&&usesBand(id)?'Последняя лента №'+esc(last)+'.':''}</p>
  ${Array.from({length:item.sets},(_,k)=>row(id+'m'+k,'Подход '+(k+1),item.reps,x.rest,true)).join('')}
  ${x.hold?B('timer:'+parseInt(item.reps),I('timer')+' Удержание '+esc(item.reps),'btn mt'):''}
  ${!locked?B('swap:'+i+':'+id+':inside',I('swap')+' Заменить упражнение','txt mt'):''}`
@@ -684,7 +901,7 @@ function session(i,id,keep=false){
 }
 function protect(i,id){
  const r=rec(i);
- return r.done||Object.keys(r.marks||{}).some(k=>(k.startsWith(id+'w')||k.startsWith(id+'m'))&&r.marks[k])
+ return r.done||[r.marks,r.repLog,r.load,r.reserve].some(values=>Object.entries(values||{}).some(([k,v])=>(k.startsWith(id+'w')||k.startsWith(id+'m'))&&(v===0||Boolean(v))));
 }
 const gearTypes=[
  ['any','Весь инвентарь'],
@@ -788,9 +1005,9 @@ function profiles(){
 }
 function help(){dialog('Как совместить бег и зал',`<article class="prose"><h3 style="margin-top:0">Бег остаётся главным</h3><p>На неделе 14–20 декабря остаются все пять пробежек. Четыре тренировки в зале включают адаптированную ОФП. По средам и пятницам остаются беговые задания, СБУ и восстановление по плану тренера. Для следующих недель впиши новые задания через заметки.</p>
  <h3>${programs[db.p].goal}</h3><p>${programs[db.p].priority}</p>
- <p>Понедельник — спина и корпус. Во вторник после беговой работы — умеренная нагрузка на ноги и жим. Четверг — грудь, спина и стабилизация корпуса. В субботу — лёгкая работа для верха перед длительной. В двойной день сначала бег. Между занятиями по возможности оставь 4–6 часов.</p>
- <h3>Как выбрать вес</h3><p>Разогрейся и сделай пробные подходы перед каждым упражнением. Например, при рабочем весе 20 кг на основном тренажёре попробуй 8 повторов с 8–10 кг, затем 4 с 13–15 кг. Для первого знакомства с движением начни с минимального сопротивления. Оставляй 3–4 повтора в запасе.</p>
- <h3>Как прибавлять</h3><p>Полный вариант включает 8 упражнений. На первой неделе после перерыва нажми «По 1 подходу». Если бежится как обычно, постепенно возвращай подходы через конструктор. Когда времени или сил мало, «Сократить» оставит до двух упражнений.</p>
+ <p>Понедельник — спина и корпус. Во вторник выбери «Лёгкий», если есть пробежка или на завтра запланирована скоростная работа. Когда ноги восстановились и бега в этот день нет, подойдёт «Полный». Четверг — грудь, спина и стабилизация корпуса. В субботу — лёгкая работа для верха перед длительной. В двойной день сначала бег. Между занятиями по возможности оставь 4–6 часов.</p>
+ <h3>Как выбрать вес</h3><p>Разогрейся и сделай пробные подходы перед каждым упражнением. Например, при рабочем весе 20 кг на основном тренажёре попробуй 8 повторов с 8–10 кг, затем 4 с 13–15 кг. Для первого знакомства с движением начни с минимального сопротивления. Оставляй в запасе 3–4 повтора на ноги, 2–3 на верх, в субботу 4–5.</p>
+ <h3>Как прибавлять</h3><p>В обоих вариантах вторника по 8 упражнений. Лёгкий вариант сокращает число подходов. На первой неделе после перерыва нажми «По 1 подходу». Если бежится как обычно, постепенно возвращай подходы через конструктор. Когда времени или сил мало, «Сократить» оставит до двух упражнений.</p>
  <p>${programs[db.p].guide}</p>
  <p>Если две тренировки подряд верхняя граница повторов даётся легко и бег не страдает, возьми следующий небольшой шаг веса. В гравитроне для этого уменьши противовес. Меняй что-то одно — вес или число подходов. Не догоняй пропущенное перед длительной.</p>
  <h3>Спина и осанка</h3><p>Сохраняй опору в тягах и свободно двигай лопатками. Между подходами меняй положение, пройдись. За рабочим столом тоже полезно периодически менять позу.</p>
@@ -835,7 +1052,7 @@ function saveAndClose(){save();close();render()}
 function mark(i,id,k,override=false){
  let r=i<0?(u().records[day]??={}):get(i);
  if(i>=0&&r.done)return;
- if(!override&&i>=0&&!r.marks?.[k]&&k.startsWith(id+'m')&&warmFor(id).some((_,j)=>!r.marks?.[id+'w'+j])){
+ if(!override&&i>=0&&!r.marks?.[k]&&k.startsWith(id+'m')&&warmFor(id,i).some((_,j)=>!r.marks?.[id+'w'+j])){
   const old=$('#warmReminder');if(old)old.remove();
   const action=Array.from(modal.querySelectorAll('button[data-a]')).find(b=>b.dataset.a==='mark:'+i+':'+id+':'+k);
   if(action){
@@ -869,6 +1086,8 @@ document.addEventListener('click',event=>{
  case 'saveNote':(u().records[day]??={}).note=$('#coachNote').value.trim();return saveAndClose();
  case 'dose':view='food';render();$('#portion').scrollIntoView?.({block:'start'});return;
  case 'rem':{const k=today(),m=u().checks[k]??={};m[i]=!m[i];break}
+ case 'starts':return editStarts();
+ case 'saveStarts':return saveStarts();
  case 'help':return help();
  case 'close':return close();
  case 'timer':return timer(i);
@@ -882,9 +1101,15 @@ document.addEventListener('click',event=>{
  case 'start':return start(i);
  case 'go':case 'ready':{let r=get(i);if(r.done)return;r.marks.go=a==='ready'||!r.marks.go;r.skip=false;save();render();if(a==='ready'){stopClock();start(i)}return}
  case 'skip':{let r=get(i);if(Object.values(r.marks).some(Boolean))return report(i);r.skip=!r.skip;break}
+ case 'variant':{
+  if(hasSets(rec(1)))return toast('В тренировке уже есть записи.');
+  if(v===legVariant())return;
+  if(!selectLegPlan(get(1),v,u().templates[1],easyLegs(db.p)))return;
+  break;
+ }
  case 'intro':case 'light':{
   const r=get(i);
-  if(r.done||Object.values(r.marks).some(Boolean))return toast('Занятие начато. Можно закончить досрочно.');
+  if(hasSets(r))return toast('Занятие начато. Можно закончить досрочно.');
   r[a]=!r[a];r[a==='intro'?'light':'intro']=false;r.skip=false;break
  }
  case 'finish':return report(i);
@@ -894,7 +1119,7 @@ document.addEventListener('click',event=>{
  case 'planBlock':return goto(sessionDate(i));
  case 'block':block=i;break;
  case 'reschedule':return changeDay(block,i);
- case 'template':u().templates[block].items=structuredClone(items(block));toast('Состав сохранён для новых недель');break;
+ case 'template':rememberPlan(block);toast('Состав сохранён для новых недель');break;
  case 'add':return picker(block);
  case 'swap':return picker(i,z,c);
  case 'choose':return choose(v);
@@ -907,8 +1132,8 @@ document.addEventListener('click',event=>{
  case 'toBlock':if(items(i).some(t=>t.id===z)||rec(i).done)return dialog('Нельзя добавить','Упражнение уже есть в этом занятии или оно завершено.');pickContext={i,id:'',origin:'build'};block=i;view='build';return choose(z);
  case 'move':{let r=currentRec(),a=r.items,j=i+Number(z);if(r.done||!a[j])return;[a[i],a[j]]=[a[j],a[i]];break}
  case 'del':{let r=currentRec();if(protect(block,r.items[i].id))return toast('Подходы уже отмечены');if(r.items.length<=1)return toast('Оставь хотя бы одно упражнение');r.items.splice(i,1);break}
- case 'reset':if(rec(block).done||Object.values(rec(block).marks||{}).some(Boolean))return toast('Уже есть отметки. Состав сохранён.');return dialog('Вернуть исходный состав?',`<p>На эту неделю вернутся 8 упражнений по программе «${programs[db.p].goal}». Твои изменения в этом занятии будут сброшены.</p>${B('resetOK','Вернуть','btn dark full mt')}`);
- case 'resetOK':currentRec().items=defaults(db.p)[block].items;currentRec().light=false;currentRec().intro=false;return saveAndClose();
+ case 'reset':if(hasSets(rec(block)))return toast('Уже есть отметки. Состав сохранён.');return dialog('Вернуть исходный состав?',`<p>На эту неделю вернутся 8 упражнений по программе «${programs[db.p].goal}». Твои изменения в этом занятии будут сброшены.</p>${B('resetOK','Вернуть','btn dark full mt')}`);
+ case 'resetOK':return resetSession(block);
  }
  save();render()
 });
@@ -922,10 +1147,14 @@ document.addEventListener('input',e=>{
   $('#target').textContent=result(u().mass);$('#dose').innerHTML=powderResult();
   $('#reminders').innerHTML=reminders();save();return
  }
- if(d.kg||d.actual){let [i,k]=(d.kg||d.actual).split(':'),r=get(+i);if(r.done)return;
- if(d.kg){r.load[k]=+t.value>=0&&+t.value<=800?t.value:'';if(r.marks[k]&&r.load[k])u().weights[k.replace(/m\d+$/,'')]=r.load[k]}
- else r.repLog[k]=t.value.replace(/[^0-9]/g,'').slice(0,4)
+ const field=['kg','actual','reserve','band'].find(key=>d[key]);
+ if(field){
+  const [i,k]=d[field].split(':'),r=get(+i);
+  if(r.done)return;
+  const clean=recordSetInput(r,k,field,t.value,u().weights);
+  if(t.value!==clean)t.value=clean;
  }
+
  save()
 });
 document.addEventListener('change',e=>{
