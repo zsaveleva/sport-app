@@ -307,7 +307,7 @@ const oldPlans=[
  ['Ноги и икры','leg-press','seated-leg-curl','seated-calf-raise-machine','hip-abduction-machine'],
  ['Плечи и грудь','machine-lateral-raise','chest-press-machine','face-pulls','cable-curl']
 ];
-const programVersion=4;
+const programVersion=5;
 const layoutsV3=[
  [
   'machine-row:2,lat-pulldown:2,reverse-pec-deck:2,tricep-pushdowns:1,hammer-curls:2,pallof-press:2,glute-bridge:1,dead-bug:2',
@@ -326,17 +326,24 @@ function hasSets(r){
  return !!(r.done || [r.marks,r.load,r.repLog,r.reserve].some(values=>Object.values(values||{}).some(v=>v===0||Boolean(v))));
 }
 function migrateFourDays(p,next,layouts,exercises){
- // Keep custom days, dates and logged sets intact. Only untouched defaults can be upgraded.
+ // Only migrate exact matches for this profile. Preserve all history and manual edits.
  const original=(list,i)=>list?.every(x=>x.reps===exercises[x.id]?.reps)&&list.map(x=>x.id+':'+x.sets).join(',')===layouts[i];
  p.templates.forEach((t,i)=>{
-  if(original(t.items,i))t.items=structuredClone(next[i].items);
-  else if(i===1)t.customLegs=true;
+  if(original(t.items,i)){
+   t.items=structuredClone(next[i].items);
+   if(i===1)delete t.customLegs;
+  }else if(i===1&&p.programVersion!==4)t.customLegs=true;
  });
  for(const [key,r] of Object.entries(p.days)){
   const i=Number(key.split('_')[1]);
-  if(r.legacy||hasSets(r)||r.note||r.skip||r.light||r.intro||r.omit?.length||!original(r.items,i))r.legacy=true;
-  else if(i===1&&!p.templates[i].customLegs)delete p.days[key];
-  else r.items=structuredClone(next[i].items);
+  if(r.variant||r.variants)continue;
+  if(!original(r.items,i)){
+   if(p.programVersion!==4)r.legacy=true;
+   continue;
+  }
+  if(hasSets(r)||r.note||r.skip||r.light||r.intro||r.omit?.length){r.legacy=true;continue}
+  if(i===1&&!p.templates[i].customLegs)delete p.days[key];
+  else {r.items=structuredClone(next[i].items);delete r.legacy}
  }
 }
 function selectLegPlan(r,mode,template,easy){
@@ -354,7 +361,7 @@ function upgradePlans(p,profile){
  if(p.programVersion>=programVersion)return;
  const next=defaults(profile),prev=previousLayouts[profile];
  if(p.programVersion===3||p.templates.length===4){
-  migrateFourDays(p,next,layoutsV3,E);
+  migrateFourDays(p,next,layoutsV3[profile],E);
   p.programVersion=programVersion;
   return;
  }
